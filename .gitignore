@@ -1,0 +1,15 @@
+# Ignore everything
+/*
+
+# Except the .gitignore itself
+!.gitignore
+
+# Except the specific folder and its contents
+# !Main doc/
+!Main json/
+
+# !My doc/
+!My json/
+
+!docker-compose.yml
+!README.md
