@@ -5,10 +5,10 @@
 !.gitignore
 
 # Except the specific folder and its contents
-# !Main doc/
-!Main json/
+!Main doc/
+# !Main json/
 
-# !My doc/
+!My doc/
 !My json/
 
 !docker-compose.yml

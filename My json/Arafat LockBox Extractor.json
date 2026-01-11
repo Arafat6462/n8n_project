@@ -1,0 +1,388 @@
+{
+  "name": "Arafat LockBox Extractor",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "// ✅ Columns that must exist somewhere in the dataset\nconst requiredColumns = [\n  \"Date\",\n  \"Item Type\",\n  \"CHK Acct #\",\n  \"Amount\",\n  \"Check Number\",\n  \"R / T\",\n  \"Sequence\",\n  \"Client ID\",\n  \"CID\"\n];\n\nconst items = $input.all();\nlet allKeys = new Set();\n\n// Collect all keys across all rows\nfor (const item of items) {\n  const data = item.json;\n  Object.keys(data).forEach(key => {\n    // Normalize keys: trim + lowercase\n    const cleanKey = key.replace(/\\s+/g, \" \").trim().toLowerCase();\n    allKeys.add(cleanKey);\n  });\n}\n\n// Normalize required columns\nconst normalizedRequired = requiredColumns.map(c => c.replace(/\\s+/g, \" \").trim().toLowerCase());\n\n// Find which required columns are missing\nconst missingColumns = normalizedRequired\n  .map((col, i) => (!allKeys.has(col) ? requiredColumns[i] : null))\n  .filter(Boolean);\n\nconst success = missingColumns.length === 0;\nconst message = success\n  ? \"All required columns are present.\"\n  : `Missing columns: ${missingColumns.join(\", \")}`;\n\nreturn [\n  {\n    json: {\n      success,\n      message\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -592,
+        -144
+      ],
+      "id": "78732966-c3d2-49d7-b4ce-fbb615b011c5",
+      "name": "Validate Lockbox Report Columns"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f7baa38c-28fc-4c95-99dd-f6f8f7205b41",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "aeef9af9-babc-428d-96df-1ce9216e1f72",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "b2de3622-4771-4b40-b5ac-3635451a3140",
+      "name": "Lockbox Report Validation Result"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73bc32e7-f322-48ec-b0e9-c35052692273",
+              "name": "executionId",
+              "value": "={{ $executionId }}",
+              "type": "string"
+            },
+            {
+              "id": "6dca6ce6-6554-4124-bcea-043d84fa3f7c",
+              "name": "executionError",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "825f0d13-884d-436d-be9b-b971cba7dc5f",
+              "name": "executionErrorMessage",
+              "value": "=Incorrect Lockbox Report Uploaded. {{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -48
+      ],
+      "id": "557d97f4-0f5e-433c-a6e2-2ab3702e2d0e",
+      "name": "Set Lockbox execution Fields"
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.executionErrorMessage }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -48
+      ],
+      "id": "9c1add2e-abfd-4474-a940-84fa7c581bd5",
+      "name": "Validate Lockbox Report"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lockboxReportData = $items('Get Lockbox Report Data');\n\nreturn lockboxReportData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -240
+      ],
+      "id": "afa1a5b5-1150-4f07-880e-397ad1be6ea8",
+      "name": "Pull Lockbox Report Data"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1712,
+        -144
+      ],
+      "id": "9114a433-4459-4a41-b4d9-7dc78f0167fe",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1R61uEH7ivwmBVuJK2fyVygH9wSIXjqPv' in parents and trashed = false",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1488,
+        -144
+      ],
+      "id": "e6836969-456b-4906-8723-d4b742078a50",
+      "name": "Search LockBox",
+      "alwaysOutputData": false,
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json[\"id\"] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1264,
+        -144
+      ],
+      "id": "216226bb-c5c2-47f1-864b-ad7ea03942c6",
+      "name": "Download LockBox",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        -144
+      ],
+      "id": "4117ed86-b011-4727-97c6-cc5c9361b9a9",
+      "name": "extract data from LockBox"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_lockbox",
+        "fields": "Date, TransAmount, Tran #, Item Type, CHK Acct #, Amount, Check Number, R / T, Sequence, Batch Mode, Run #, Site Id, Client ID, CID, LBX Type, Processed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        -240
+      ],
+      "id": "43fda564-bd0a-4054-b42b-707687e1f9e3",
+      "name": "Insert Lockbox documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        -144
+      ],
+      "id": "568008f2-1cf1-4b4b-aeef-dafee8c0b5aa",
+      "name": "Get Lockbox Report Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "processed-field-001",
+              "name": "Processed",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -240
+      ],
+      "id": "a7dc83b6-54eb-4f19-92f9-6ba1f31cc6a7",
+      "name": "Add Processed Field"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Validate Lockbox Report Columns": {
+      "main": [
+        [
+          {
+            "node": "Lockbox Report Validation Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lockbox Report Validation Result": {
+      "main": [
+        [
+          {
+            "node": "Pull Lockbox Report Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Lockbox execution Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Lockbox execution Fields": {
+      "main": [
+        [
+          {
+            "node": "Validate Lockbox Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search LockBox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search LockBox": {
+      "main": [
+        [
+          {
+            "node": "Download LockBox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download LockBox": {
+      "main": [
+        [
+          {
+            "node": "extract data from LockBox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract data from LockBox": {
+      "main": [
+        [
+          {
+            "node": "Get Lockbox Report Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Lockbox Report Data": {
+      "main": [
+        [
+          {
+            "node": "Add Processed Field",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lockbox Report Data": {
+      "main": [
+        [
+          {
+            "node": "Validate Lockbox Report Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Processed Field": {
+      "main": [
+        [
+          {
+            "node": "Insert Lockbox documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "482d5245-cdd3-41c0-b7f0-b695af3b52a1",
+  "meta": {
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "Ie08f6nJWOwKQHpw",
+  "tags": []
+}

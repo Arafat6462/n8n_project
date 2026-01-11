@@ -1,0 +1,176 @@
+[
+    {
+        "invoice_number": "4803470",
+        "check_number": "7674",
+        "invoice_date": "2025-10-05",
+        "net_amount": "1492.73"
+    },
+    {
+        "invoice_number": "51556469",
+        "check_number": "6816423",
+        "invoice_date": "2025-07-25",
+        "net_amount": "1593.75"
+    },
+    {
+        "invoice_number": "61554744",
+        "check_number": "2600318638",
+        "invoice_date": "2025-07-04",
+        "net_amount": "1390.80"
+    },
+    {
+        "invoice_number": "51557000",
+        "check_number": "2600318638",
+        "invoice_date": "2025-08-01",
+        "net_amount": "1381.65"
+    },
+    {
+        "invoice_number": "51559243",
+        "check_number": "2600318638",
+        "invoice_date": "2025-09-05",
+        "net_amount": "2785.80"
+    },
+    {
+        "invoice_number": "51565717",
+        "check_number": "6815279",
+        "invoice_date": "2025-10-20",
+        "net_amount": "9568.00"
+    },
+    {
+        "invoice_number": "51568076",
+        "check_number": "16033",
+        "invoice_date": "2025-10-31",
+        "net_amount": "1934.48"
+    },
+    {
+        "invoice_number": "4803717",
+        "check_number": "20672",
+        "invoice_date": "2025-11-14",
+        "net_amount": "277.96"
+    },
+    {
+        "invoice_number": "216858",
+        "check_number": "6234285",
+        "invoice_date": "2025-11-07",
+        "net_amount": "11547.07"
+    },
+    {
+        "invoice_number": "51571202",
+        "check_number": "34908",
+        "invoice_date": "2025-11-14",
+        "net_amount": "1200.00"
+    },
+    {
+        "invoice_number": "51571251",
+        "check_number": "119448",
+        "invoice_date": "2025-11-14",
+        "net_amount": "2112.00"
+    },
+    {
+        "invoice_number": "51558468",
+        "check_number": "112001615",
+        "invoice_date": "2025-11-20",
+        "net_amount": "42640.24"
+    },
+    {
+        "invoice_number": "51558705",
+        "check_number": "112001615",
+        "invoice_date": "2025-11-20",
+        "net_amount": "1370.00"
+    },
+    {
+        "invoice_number": "51558708",
+        "check_number": "112001615",
+        "invoice_date": "2025-11-20",
+        "net_amount": "4961.75"
+    },
+    {
+        "invoice_number": "51571206",
+        "check_number": "542157",
+        "invoice_date": "2025-11-14",
+        "net_amount": "1006.50"
+    },
+    {
+        "invoice_number": "51568172",
+        "check_number": "2164612",
+        "invoice_date": "2025-11-21",
+        "net_amount": "18000.00"
+    },
+    {
+        "invoice_number": "SLS7L1246",
+        "check_number": "307478",
+        "invoice_date": "2025-11-14",
+        "net_amount": "4610.00"
+    },
+    {
+        "invoice_number": "4803523",
+        "check_number": "54622",
+        "invoice_date": "2025-10-17",
+        "net_amount": "1166.74"
+    },
+    {
+        "invoice_number": "216857",
+        "check_number": "6234170",
+        "invoice_date": "2025-11-02",
+        "net_amount": "26793.61"
+    },
+    {
+        "invoice_number": "51568304",
+        "check_number": "356",
+        "invoice_date": "2025-11-07",
+        "net_amount": "1391.60"
+    },
+    {
+        "invoice_number": "551570999",
+        "check_number": "356",
+        "invoice_date": "2025-11-14",
+        "net_amount": "1392.60"
+    },
+    {
+        "invoice_number": "4803732R1",
+        "check_number": "14103",
+        "invoice_date": "2025-11-18",
+        "net_amount": "6940.94"
+    },
+    {
+        "invoice_number": "4803768",
+        "check_number": "274229",
+        "invoice_date": "2025-11-18",
+        "net_amount": "482.80"
+    },
+    {
+        "invoice_number": "217057",
+        "check_number": "1587",
+        "invoice_date": "2025-11-14",
+        "net_amount": "971.58"
+    },
+    {
+        "invoice_number": "51570817",
+        "check_number": "122680",
+        "invoice_date": "2025-11-07",
+        "net_amount": "2112.00"
+    },
+    {
+        "invoice_number": "51565639",
+        "check_number": "16072",
+        "invoice_date": "2025-10-17",
+        "net_amount": "1700.50"
+    },
+    {
+        "invoice_number": "51567661",
+        "check_number": "16072",
+        "invoice_date": "2025-10-24",
+        "net_amount": "1452.25"
+    },
+    {
+        "invoice_number": "51570778",
+        "check_number": "541935",
+        "invoice_date": "2025-11-18",
+        "net_amount": "1042.19"
+    },
+    {
+        "invoice_number": "4803603",
+        "check_number": "6626",
+        "invoice_date": "2025-11-19",
+        "net_amount": "2411.70"
+    }
+]

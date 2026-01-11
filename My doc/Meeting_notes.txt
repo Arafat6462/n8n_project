@@ -1,0 +1,104 @@
+# N8N automation Meeting Video:
+
+> The current solution built by SJ Innovation
+> 
+
+UI for system: [cashapp.noorstafing.com](http://cashapp.noorstafing.com/) => Cloud AI UI for running their process.
+
+[Ar.ai@noorstafing.com](https://www.notion.so/arafat6462/Ar.ai@noorstafing.com) Is there a Google account for all their account, like Drive, etc?
+
+VMS: is  a certain fee or percentage attached to the payment. Payment has some fees attached, but has not yet been worked on in the n8n project by SJ Innovations.
+
+For a specific client, they have some % of the VMS fee, but now they calculate only the main invoice = payment (no VMS yet)
+
+Initially, SJ innovation makes a system with n8n for payment from ACH and Lockbox.
+
+If payment came one of “ACH” or “lockbox” and if it matches, then great, but if it doesn’t match (because of format, mismatch with other info, etc), the whole system breaks.
+
+PDF check has remittance (invoice number) attached to it.
+
+But ACH(electronic) payment => you will not find remittance info directly. You have to go to ar.hub(their mail address) to receive remittance info. So they manually search by the total amount in ar.hub(mail) => find remittance info.
+
+ar.hub = email inbox of [ar.ai@noorstaffing.com](https://www.notion.so/arafat6462/ar.ai@noorstaffing.com)
+
+In their Google Drive, they have 4 folders and files:
+
+Drive → Aging: all invoices (in this file, inv amounts are original, but the balance amount is the outstanding balance)
+
+Drive → Bank statement: payment received each day.
+
+bankstatement payment = ACH/electronic or lockbox/check
+
+bank statement wire transfer = similar to ACH/electronic
+
+bankstatement business remote deposit capture = similar to check/lockbox
+
+Lockbox = receive checks in the bank portal.
+
+Business remote deposit =  someone shares on ar.hub(mail) and finds remittance from there.
+
+bankstatement memo = from which client we receive the payment (short description)
+
+bank statement credit amount = how much we receive from them.
+
+Manual process: took the total ‘credit amount’ from the bank statement and searched in ar.hub(mail) → find ACH remittance.
+
+Ar-hub mail remittance can be in several forms. Some clients send (picture, PDF, email body) of invoice/remittance info.
+
+Sometimes you will not find remittance in ar.hub → then they reach out to the client and get the remittance from them.
+
+remittance = list of info about invoice, date, description, amount, net amount, etc.
+
+After getting remittance info, use the invoice number and apply the payment.
+
+upload all their data in drive→ 4 folder every morning.
+
+bankstatement lockbox deposit: check_pdf in drive → remittance below check pdf. The remittance note has inv info
+
+The bank statement has all the info; find and match all others with the bank statement subcategory/field as needed. The bank statement has each day all types of payments they receive. I have to find out from which client and which invoice they received payment.
+
+Drive → lockbox: details of the check. Lockbox is the Excel form of check_pdf. It doesn't have any ACH info.
+
+check_pdf has croo = 0 and coupon = remittance info.
+
+Lockbox XLSX contains check number, amount, etc.
+
+Lockbox XLSX file gets from the bank portal.
+
+File upload must be from the email address to run the flow. Upload all files and press the trigger button to run the system.
+
+In their frontend ui, they have unmatch, match, and partially match. and can filter by lockbox and ACH.
+
+ACH: It's possible and considerable that not all match. Sometimes you don’t receive remittance in ar.hub (mail), some payments may be in VMS., its normal for not all to match.
+
+Lockbos:  lockbox is check_pdf. You get all the info you need. both pdf and xlsx. The invoice number may in under reference in the PDF. Excel contains the total amount received that day. Excel doesn't have invoice number → go to PDF for inv.
+
+Manual for failed case: cashapp ui → You find an unmatch amount like $35.706.53 with no inv date, aging status, etc.
+
+so 1st: bangstatement → find that amount
+
+2nd: ar.hub(mail) →search with amount in gmail.
+
+3rd: you find remittance info (list of inv details), total to that amount $35.706.53 (multiple invoices under the same payment).
+
+One staff (Tahiya) says: SJ innovation tries to find the client name from email and then tries to find that invoice, but in mail payor like “248, 292 n8 owner llc” are not the client name, and the system didn't find the invoice number. They should search with the invoice number and match it to the aging report.
+
+Even in email remittance, there are, but the AI/current system can't find and match.
+
+Maybe they search with the client name, but the email doesn't have the correct client name.
+
+They download the aging report from “Avionte” (their portal) every day, then upload it to the system(drive)
+
+Regardless of n8n/current system match or unmatch, they have to update their invoice/aging report if it's paid or unpaid in the ‘Aviount’ portal.
+
+CashApp/current total system helps them give them the exact invoice number so they can do it faster. Either way, manually update the inv/aging report in Avionte.
+
+They can't move away from ‘avionte,’ and maybe they don't have api to auto-upload all pain invoices/aging report.
+
+So in Cash App, you may have an inv list or not. If present, it is easy and manually update in Avionte, and if not present, then investigate and find and update in Avionte.
+
+cashapp/n8n/current system: if invoice number not found, then system adds dummy invoice with total amount under dummy in number.
+
+Then manually try to figure out which inv it belongs. If remittance is found, then update and apply the payment.
+
+When we don't have an invoice in the mail, they reach out to the client for remittance.

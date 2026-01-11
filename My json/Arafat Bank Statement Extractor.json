@@ -1,0 +1,325 @@
+{
+  "name": "Arafat Bank Statement Extractor",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_bankTransactions",
+        "fields": "=Record Type, Account Number, Account Name, Date, Credit Amount, Code, Description, Reference, Memo, Debit Amount, Processed",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        256
+      ],
+      "id": "c320403e-23f2-4776-885c-8eb4e108c389",
+      "name": "Insert bank transaction",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        160
+      ],
+      "id": "8ea5200c-737d-418a-b23c-e317621bdeca",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1Q9qUtfLwCMK3Uim6zaifzQ1mgYb-i_M4' in parents and trashed = false",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -400,
+        160
+      ],
+      "id": "cd5c8a37-14e1-4ae4-b50d-edb4ce7d041a",
+      "name": "Search Bank Statement",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n    const allInputs = $input.all();\n    const allProcessedData = [];\n    \n    allInputs.forEach((input) => {\n        const inputData = input.json;\n        \n        // Handle if inputData is already an array\n        let dataToProcess;\n        if (Array.isArray(inputData)) {\n            dataToProcess = inputData;\n        } else {\n            dataToProcess = [inputData];\n        }\n        \n        // Process each item in the current input\n        const processedData = dataToProcess.map((item) => {\n            if (item && item.name) {\n                // Extract file extension\n                const fileExtension = item.name.split('.').pop().toLowerCase();\n                \n                // Only handle xlsx and csv\n                if (fileExtension === 'xlsx' || fileExtension === 'csv') {\n                    return {\n                        ...item,\n                        fileType: fileExtension\n                    };\n                }\n            }\n            \n            return item;\n        });\n        \n        // Add processed data from this input to the overall results\n        allProcessedData.push(...processedData);\n    });\n    \n    // Return the processed data as separate items\n    return allProcessedData.map(item => ({ json: item }));\n    \n} catch (error) {\n    return [{ \n        json: {\n            data: null,\n            success: false,\n            error: error.message\n        }\n    }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        160
+      ],
+      "id": "17fac1a7-2be4-47a2-8599-8592d3eec03d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "461a423c-d95c-409f-af7f-c03a194ba5c1",
+              "leftValue": "={{ $json.fileType }}",
+              "rightValue": "csv",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        160
+      ],
+      "id": "1c31c088-3d93-4c3c-8341-288d77df7adc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": "={{$json[\"id\"]}}",
+        "options": {}
+      },
+      "id": "2e340b19-de75-4a69-950d-5e35192c9036",
+      "name": "Download Bank CSV",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        272,
+        64
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        272,
+        256
+      ],
+      "id": "9dda6067-14cd-49a8-9c78-bedea395da63",
+      "name": "Download Bank xlsx",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d7ea4d1e-a5fc-40c4-b6e3-0577ce38fd0f",
+      "name": "Extract CSV Bank Transactions",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        496,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        496,
+        256
+      ],
+      "id": "16ede430-30eb-4d59-b6af-268fee260b0e",
+      "name": "Extract XLSX Bank Transactions"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "processed-field-001",
+              "name": "Processed",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        256
+      ],
+      "id": "48d92750-6db4-4020-a78b-e5692c9875ef",
+      "name": "Add Processed Field"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search Bank Statement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Bank Statement": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Download Bank CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download Bank xlsx",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Bank CSV": {
+      "main": [
+        [
+          {
+            "node": "Extract CSV Bank Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Bank xlsx": {
+      "main": [
+        [
+          {
+            "node": "Extract XLSX Bank Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract CSV Bank Transactions": {
+      "main": [
+        []
+      ]
+    },
+    "Extract XLSX Bank Transactions": {
+      "main": [
+        [
+          {
+            "node": "Add Processed Field",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert bank transaction": {
+      "main": [
+        []
+      ]
+    },
+    "Add Processed Field": {
+      "main": [
+        [
+          {
+            "node": "Insert bank transaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "674f0436-44ad-4007-a83e-c37c08e44d4b",
+  "meta": {
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "kTWJ4acJeHbehFE3",
+  "tags": []
+}

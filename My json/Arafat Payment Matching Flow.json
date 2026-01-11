@@ -1,0 +1,1134 @@
+{
+  "name": "Arafat Payment Matching Flow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a4a95d12-e650-4fbc-a291-8eb2f19f8064",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1728,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "arafat_bankTransactions",
+        "options": {}
+      },
+      "id": "a02d0e8c-43b4-4d95-87ab-6ecd89a5df22",
+      "name": "Read Bank Transactions",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -1504,
+        3728
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Description }}",
+                    "rightValue": "ACH Deposit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "bd8a534b-6b66-4115-9aee-1ecb0bffd4ee"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ACH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Description }}",
+                    "rightValue": "Lockbox Deposit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "319e39b4-0e33-4357-a544-a249e6de2140"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lockbox"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Other"
+        }
+      },
+      "id": "4265b53d-1de8-4793-867d-b23452e1589b",
+      "name": "Switch Transaction Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1056,
+        3712
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "arafat_email_payment_details",
+        "options": {}
+      },
+      "id": "64bd3919-73f0-4136-97d7-16ac144b77e0",
+      "name": "Read Email Payment Details",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        3424
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ACH Matching Logic\nconst bankTransactions = $('Switch Transaction Type').all().map(i => i.json);\nconst emailPayments = $('Read Email Payment Details').all().map(i => i.json);\n\n// Fuzzy match helper\nfunction fuzzyMatch(str1, str2) {\n  if (!str1 || !str2) return false;\n  const s1 = str1.toString().toLowerCase().replace(/[^a-z0-9]/g, '');\n  const s2 = str2.toString().toLowerCase().replace(/[^a-z0-9]/g, '');\n  return s1.includes(s2) || s2.includes(s1);\n}\n\n// Normalize amount\nfunction normalizeAmount(val) {\n  if (typeof val === 'number') return val;\n  if (typeof val === 'string') {\n    return parseFloat(val.replace(/[^0-9.-]/g, ''));\n  }\n  return 0;\n}\n\nconst results = [];\n\nfor (const bankTx of bankTransactions) {\n  const bankAmount = normalizeAmount(bankTx['Credit Amount']);\n  const bankMemo = bankTx.Memo || '';\n  const bankTxId = bankTx._id;\n  \n  // Try to find matching email payment\n  let matched = false;\n  \n  for (const emailPmt of emailPayments) {\n    const emailAmount = normalizeAmount(emailPmt.PaymentAmount);\n    const payor = emailPmt.Payor || '';\n    \n    // Check if amount matches exactly and payor fuzzy matches memo\n    if (Math.abs(bankAmount - emailAmount) < 0.01 || fuzzyMatch(payor, bankMemo)) {\n      matched = true;\n      \n      // Create payment record for each remittance\n      const remittances = emailPmt.REMITTANCE || [];\n      \n      if (remittances.length > 0) {\n        for (const remit of remittances) {\n          results.push({\n            json: {\n              bank_transaction_id: bankTxId,\n              reference: bankTx.Reference || null,\n              approved: 'AI',\n              client_id: '',\n              client_name: payor,\n              created_At: new Date().toISOString().split('T')[0],\n              customer_id: '',\n              fee_amount: '0',\n              file_name: '',\n              invoice_details: remit.InvNumber || '',\n              invoice_month: '',\n              memo: bankMemo,\n              net_amount: (remit.NetAmt || '').replace(/[^0-9.-]/g, ''),\n              payment_number: emailPmt.PaymentID?.toString() || '',\n              remittance_details: [remit],\n              reviewing: 'no',\n              total_amount: bankAmount.toString(),\n              transaction_amount: bankAmount,\n              transaction_status: 'matched',\n              type: 'ach'\n            }\n          });\n        }\n      } else {\n        results.push({\n          json: {\n            bank_transaction_id: bankTxId,\n            reference: bankTx.Reference || null,\n            approved: 'AI',\n            client_id: '',\n            client_name: payor,\n            created_At: new Date().toISOString().split('T')[0],\n            customer_id: '',\n            fee_amount: '0',\n            file_name: '',\n            invoice_details: '',\n            invoice_month: '',\n            memo: bankMemo,\n            net_amount: bankAmount.toString(),\n            payment_number: emailPmt.PaymentID?.toString() || '',\n            remittance_details: [],\n            reviewing: 'no',\n            total_amount: bankAmount.toString(),\n            transaction_amount: bankAmount,\n            transaction_status: 'matched',\n            type: 'ach'\n          }\n        });\n      }\n      break;\n    }\n  }\n  \n  if (!matched) {\n    results.push({\n      json: {\n        bank_transaction_id: bankTxId,\n        reference: bankTx.Reference || null,\n        approved: 'AI',\n        client_id: '',\n        client_name: '',\n        created_At: new Date().toISOString().split('T')[0],\n        customer_id: '',\n        fee_amount: '0',\n        file_name: '',\n        invoice_details: '',\n        invoice_month: '',\n        memo: bankMemo,\n        net_amount: bankAmount.toString(),\n        payment_number: '',\n        remittance_details: [],\n        reviewing: 'no',\n        total_amount: bankAmount.toString(),\n        transaction_amount: bankAmount,\n        transaction_status: 'unmatched',\n        type: 'ach'\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "f27f052f-ae6d-4047-b3e9-7cfd427cd05e",
+      "name": "ACH Matching Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "matched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ach-match-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "matched"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "unmatched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ach-unmatch-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unmatched"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ee9eed3-c1b9-44ce-a695-81e6aeb8aa4b",
+      "name": "ACH Status Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        288,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_paymentrecords",
+        "fields": "bank_transaction_id, reference,approved,client_id,client_name,created_At,customer_id,fee_amount,file_name,invoice_details,invoice_month,memo,net_amount,payment_number,remittance_details,reviewing,total_amount,transaction_amount,transaction_status,type",
+        "options": {}
+      },
+      "id": "5a686a4a-f188-4410-b4ba-9beb4406f1fd",
+      "name": "Insert ACH Matched",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        3424
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "arafat_lockbox",
+        "options": {}
+      },
+      "id": "974ade68-32d2-4a10-bdc3-5f63fd354eef",
+      "name": "Read Lockbox",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -832,
+        3728
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json['Item Type'] }}",
+              "rightValue": "Check",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "8a218b05-e7f9-4e07-ac33-beac75398f25"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "177a5391-e062-4ae0-8582-c9441a75f317",
+      "name": "Filter Checks Only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -608,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "arafat_extracted_text",
+        "options": {}
+      },
+      "id": "538fb536-59bb-4a49-95fd-38fb141d704b",
+      "name": "Read Extracted Text",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        3728
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lockbox Matching Logic\nconst lockboxChecks = $('Lockbox Not Processed').all().map(i => i.json);\nconst extractedText = $('Read Extracted Text').all().map(i => i.json);\nconst bankTransaction = $('Switch Transaction Type').all()[0]?.json;\nconst bankTxId = bankTransaction?._id;\n\nconst results = [];\n\nfor (const check of lockboxChecks) {\n  const checkNumber = check['Check Number']?.toString();\n  const checkAmount = parseFloat(check.Amount || 0);\n  const lockboxId = check._id;\n  \n  const extracted = extractedText.filter(e => \n    e.check_number?.toString() === checkNumber\n  );\n  \n  if (extracted.length > 0) {\n    for (const inv of extracted) {\n      results.push({\n        json: {\n          lockbox_id: lockboxId,\n          bank_transaction_id: bankTxId,\n          reference: check.Sequence || null,\n          approved: 'AI',\n          client_id: check['Client ID']?.toString() || '',\n          client_name: '',\n          created_At: new Date().toISOString().split('T')[0],\n          customer_id: '',\n          fee_amount: '0',\n          file_name: '',\n          invoice_details: inv.invoice_number || '',\n          invoice_month: '',\n          memo: `Check ${checkNumber}`,\n          net_amount: (inv.net_amount || '0').toString(),\n          payment_number: checkNumber,\n          remittance_details: [inv],\n          reviewing: 'no',\n          total_amount: checkAmount.toString(),\n          transaction_amount: checkAmount,\n          transaction_status: 'matched',\n          type: 'lockbox'\n        }\n      });\n    }\n  } else {\n    results.push({\n      json: {\n        lockbox_id: lockboxId,\n        bank_transaction_id: bankTxId,\n        reference: check.Sequence || null,\n        approved: 'AI',\n        client_id: check['Client ID']?.toString() || '',\n        client_name: '',\n        created_At: new Date().toISOString().split('T')[0],\n        customer_id: '',\n        fee_amount: '0',\n        file_name: '',\n        invoice_details: '',\n        invoice_month: '',\n        memo: `Check ${checkNumber}`,\n        net_amount: checkAmount.toString(),\n        payment_number: checkNumber,\n        remittance_details: [],\n        reviewing: 'no',\n        total_amount: checkAmount.toString(),\n        transaction_amount: checkAmount,\n        transaction_status: 'unmatched',\n        type: 'lockbox'\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "149b50fc-64ed-47f2-924e-c67a04ea7fae",
+      "name": "Lockbox Matching Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        3728
+      ],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "matched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "lockbox-match-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "matched"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "unmatched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "lockbox-unmatch-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unmatched"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f96a5f5c-23cb-4939-b129-e6b0907bd32a",
+      "name": "Lockbox Status Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_paymentrecords",
+        "fields": "lockbox_id, bank_transaction_id, reference,approved,client_id,client_name,created_At,customer_id,fee_amount,file_name,invoice_details,invoice_month,memo,net_amount,payment_number,remittance_details,reviewing,total_amount,transaction_amount,transaction_status,type",
+        "options": {}
+      },
+      "id": "488a1328-3262-463e-bd29-9c88b05ad870",
+      "name": "Insert Lockbox Matched",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        3728
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Create Not Processed records for other transaction types\nconst transactions = $input.all().map(i => i.json);\n\nconst results = transactions.map(tx => ({\n  json: {\n    bank_transaction_id: tx._id,\n    reference: tx.Reference || null,\n    approved: 'AI',\n    client_id: '',\n    client_name: '',\n    created_At: new Date().toISOString().split('T')[0],\n    customer_id: '',\n    fee_amount: '0',\n    file_name: '',\n    invoice_details: '',\n    invoice_month: '',\n    memo: tx.Memo || tx.Description || '',\n    net_amount: (tx['Credit Amount'] || 0).toString(),\n    payment_number: '',\n    remittance_details: [],\n    reviewing: 'no',\n    total_amount: (tx['Credit Amount'] || 0).toString(),\n    transaction_amount: tx['Credit Amount'] || 0,\n    transaction_status: 'Not Processed',\n    type: 'other'\n  }\n}));\n\nreturn results;"
+      },
+      "id": "43d17a54-63d7-461a-b77d-1a2a60babb90",
+      "name": "Create Not Processed Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -832,
+        3920
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_paymentrecords",
+        "fields": "bank_transaction_id, reference,approved,client_id,client_name,created_At,customer_id,fee_amount,file_name,invoice_details,invoice_month,memo,net_amount,payment_number,remittance_details,reviewing,total_amount,transaction_amount,transaction_status,type",
+        "options": {}
+      },
+      "id": "78fde85f-f968-4a96-83fa-60f91bfc04a4",
+      "name": "Insert Other Payment Records",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -608,
+        3920
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "arafat_bankTransactions",
+        "updateKey": "_id",
+        "fields": "Processed",
+        "options": {}
+      },
+      "id": "dbabb594-b608-48b5-b4f8-17b06b485598",
+      "name": "Update ACH Bank Tx Processed",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        3424
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "arafat_bankTransactions",
+        "updateKey": "_id",
+        "fields": "Processed",
+        "options": {}
+      },
+      "id": "0d87ac84-b3e9-4199-950e-70b61fc42c15",
+      "name": "Update Other Bank Tx Processed",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        3920
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-processed-ach",
+              "name": "_id",
+              "value": "={{ $json.bank_transaction_id }}",
+              "type": "string"
+            },
+            {
+              "id": "set-processed-ach-2",
+              "name": "Processed",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dce82a56-f100-4fa0-8cb6-02fc2fd171eb",
+      "name": "Prepare ACH Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        736,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-processed-lockbox",
+              "name": "_id",
+              "value": "={{ $json.lockbox_id }}",
+              "type": "string"
+            },
+            {
+              "id": "set-processed-lockbox-2",
+              "name": "Processed",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "456bea2d-d82a-45ea-aca6-89befc5f573a",
+      "name": "Prepare Lockbox Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-processed-other",
+              "name": "_id",
+              "value": "={{ $json.bank_transaction_id }}",
+              "type": "string"
+            },
+            {
+              "id": "set-processed-other-2",
+              "name": "Processed",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "10c859cd-6227-45e0-991d-9fc507a08f89",
+      "name": "Prepare Other Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -384,
+        3920
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "collection": "arafat_lockbox",
+        "updateKey": "_id",
+        "fields": "Processed",
+        "options": {}
+      },
+      "id": "9ef4e0b3-7125-49e5-bf83-6c3b1d1a8aac",
+      "name": "Update Lockbox Processed",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1632,
+        3728
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.Processed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "id": "8a218b05-e7f9-4e07-ac33-beac75398f25"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f5d6fa48-5ea2-4314-8245-b4c9f0195441",
+      "name": "Lockbox Not Processed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.Processed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              },
+              "id": "8a218b05-e7f9-4e07-ac33-beac75398f25"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1a7f587-6bbd-4919-aeae-08165f2cb0a5",
+      "name": "Bnk Trx Not Processed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1280,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ach-match-check",
+              "leftValue": "={{ $json.transaction_status }}",
+              "rightValue": "matched",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e1c5368-dce7-4780-a273-b46c493d25e7",
+      "name": "Filter Matched ACH",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        3424
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "arafat_agingreports",
+        "options": {
+          "limit": 1
+        },
+        "query": "={ \"InvoiceNumber\": \"{{ $json.invoice_details }}\" }"
+      },
+      "id": "7cb3a1be-dc7e-4d19-bc97-1148c62960d9",
+      "name": "Search Aging Report ACH",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        3344
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Verify with Aging Report\nconst agingItems = $input.all();\n// Get original items from the Filter node (matched branch)\n// Access the node name dynamically or hardcode for now\nconst validBranch = $('Filter Matched ACH').all(); \n\nconst results = [];\n\nfor (let i = 0; i < validBranch.length; i++) {\n  const tx = validBranch[i].json;\n  const aging = agingItems[i]?.json;\n  \n  let verified = false;\n  \n  // Check if aging record exists and has data\n  // Note: Mongo node with alwaysOutputData:true might return {} or {id:...} if not found?\n  // We check for InvNumber or BalanceAmount\n  if (aging && (aging.InvNumber || aging.BalanceAmount)) {\n     const txAmt = parseFloat(tx.net_amount || 0);\n     const agingAmt = parseFloat(aging.BalanceAmount || 0);\n     \n     // Tolerance check 0.05\n     if (Math.abs(txAmt - agingAmt) < 0.05) {\n       verified = true;\n     }\n  }\n  \n  if (verified) {\n    results.push({ json: tx });\n  } else {\n    // Mark as unmatched due to verification failure\n    results.push({\n      json: {\n        ...tx,\n        transaction_status: 'unmatched',\n        memo: (tx.memo || '') + ' [Aging Verification Failed]'\n      }\n    });\n  }\n}\n\nreturn results;\n"
+      },
+      "id": "0f6c1705-d596-4dbb-926c-c3b656eb578a",
+      "name": "Verify Aging ACH",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        3344
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lb-match-check",
+              "leftValue": "={{ $json.transaction_status }}",
+              "rightValue": "matched",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0e05d7a5-9509-4d1e-ba83-247a4b23adf3",
+      "name": "Filter Matched Lockbox",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        288,
+        3728
+      ]
+    },
+    {
+      "parameters": {
+        "collection": "arafat_agingreports",
+        "options": {
+          "limit": 1
+        },
+        "query": "={ \"InvoiceNumber\": \"{{ $json.invoice_details }}\" }"
+      },
+      "id": "1df84266-2a9c-40db-86ca-281c593056c8",
+      "name": "Search Aging Report Lockbox",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        3664
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Verify with Aging Report\nconst agingItems = $input.all();\n// Get original items from the Filter node (matched branch)\n// Access the node name dynamically or hardcode for now\nconst validBranch = $('Filter Matched Lockbox').all(); \n\nconst results = [];\n\nfor (let i = 0; i < validBranch.length; i++) {\n  const tx = validBranch[i].json;\n  const aging = agingItems[i]?.json;\n  \n  let verified = false;\n  \n  // Check if aging record exists and has data\n  // Note: Mongo node with alwaysOutputData:true might return {} or {id:...} if not found?\n  // We check for InvNumber or BalanceAmount\n  if (aging && (aging.InvNumber || aging.BalanceAmount)) {\n     const txAmt = parseFloat(tx.net_amount || 0);\n     const agingAmt = parseFloat(aging.BalanceAmount || 0);\n     \n     // Tolerance check 0.05\n     if (Math.abs(txAmt - agingAmt) < 0.05) {\n       verified = true;\n     }\n  }\n  \n  if (verified) {\n    results.push({ json: tx });\n  } else {\n    // Mark as unmatched due to verification failure\n    results.push({\n      json: {\n        ...tx,\n        transaction_status: 'unmatched',\n        memo: (tx.memo || '') + ' [Aging Verification Failed]'\n      }\n    });\n  }\n}\n\nreturn results;\n"
+      },
+      "id": "b7ae3467-de38-4daf-9141-ecbf07a3a324",
+      "name": "Verify Aging Lockbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        3664
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Bank Transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bank Transactions": {
+      "main": [
+        [
+          {
+            "node": "Bnk Trx Not Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Transaction Type": {
+      "main": [
+        [
+          {
+            "node": "Read Email Payment Details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Lockbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Not Processed Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Email Payment Details": {
+      "main": [
+        [
+          {
+            "node": "ACH Matching Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ACH Matching Logic": {
+      "main": [
+        [
+          {
+            "node": "Filter Matched ACH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ACH Status Switch": {
+      "main": [
+        [
+          {
+            "node": "Insert ACH Matched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert ACH Matched": {
+      "main": [
+        [
+          {
+            "node": "Prepare ACH Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare ACH Update": {
+      "main": [
+        [
+          {
+            "node": "Update ACH Bank Tx Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Lockbox": {
+      "main": [
+        [
+          {
+            "node": "Filter Checks Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Checks Only": {
+      "main": [
+        [
+          {
+            "node": "Lockbox Not Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Extracted Text": {
+      "main": [
+        [
+          {
+            "node": "Lockbox Matching Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lockbox Matching Logic": {
+      "main": [
+        [
+          {
+            "node": "Filter Matched Lockbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lockbox Status Switch": {
+      "main": [
+        [
+          {
+            "node": "Insert Lockbox Matched",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Lockbox Matched": {
+      "main": [
+        [
+          {
+            "node": "Prepare Lockbox Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Lockbox Update": {
+      "main": [
+        [
+          {
+            "node": "Update Lockbox Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Not Processed Records": {
+      "main": [
+        [
+          {
+            "node": "Insert Other Payment Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Other Payment Records": {
+      "main": [
+        [
+          {
+            "node": "Prepare Other Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Other Update": {
+      "main": [
+        [
+          {
+            "node": "Update Other Bank Tx Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bnk Trx Not Processed": {
+      "main": [
+        [
+          {
+            "node": "Switch Transaction Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lockbox Not Processed": {
+      "main": [
+        [
+          {
+            "node": "Read Extracted Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Matched ACH": {
+      "main": [
+        [
+          {
+            "node": "Search Aging Report ACH",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ACH Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Aging Report ACH": {
+      "main": [
+        [
+          {
+            "node": "Verify Aging ACH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Aging ACH": {
+      "main": [
+        [
+          {
+            "node": "ACH Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Matched Lockbox": {
+      "main": [
+        [
+          {
+            "node": "Search Aging Report Lockbox",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lockbox Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Aging Report Lockbox": {
+      "main": [
+        [
+          {
+            "node": "Verify Aging Lockbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Aging Lockbox": {
+      "main": [
+        [
+          {
+            "node": "Lockbox Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b98a71be-982b-48ff-a92c-13b2f92060c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "HccDP3kVoE9eJWmk",
+  "tags": [
+    {
+      "updatedAt": "2026-01-01T05:13:36.904Z",
+      "createdAt": "2026-01-01T05:13:36.904Z",
+      "id": "xMWD9N8qPNKkwH2z",
+      "name": "main flow"
+    }
+  ]
+}

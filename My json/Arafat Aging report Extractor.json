@@ -1,0 +1,349 @@
+{
+  "name": "Arafat Aging report Extractor",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        368
+      ],
+      "id": "aa760a65-2a68-4bcf-ab21-ffba79f81ab6",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "id": "8657096c-61d5-46e6-b0c7-d176fd8b52e2",
+      "name": "Extract Aging Report",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        368
+      ],
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_agingreports",
+        "fields": "={{ Object.keys($json).join(',') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        2064,
+        288
+      ],
+      "id": "15f9e007-4894-4b98-a37a-f2b74d007b76",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1616,
+        368
+      ],
+      "id": "f26cdebf-e772-490c-9483-8d800e395051",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the individual records from the batch\nconst batch = $input.first().json;\n\n// Return each record as a separate item\nreturn batch.data.map(record => ({ json: record }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        288
+      ],
+      "id": "82abb2b8-0b8b-418a-9699-5fe09f685b61",
+      "name": "Extract Records from Batch"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "'1qu6O04uHr2oh1DHIlCe9-9tzSX4Suw-H' in parents and trashed = false",
+        "returnAll": true,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        272,
+        368
+      ],
+      "id": "6a630fee-5bf2-48b6-ad92-4dfb2efe03b7",
+      "name": "Search Aging Report",
+      "executeOnce": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        368
+      ],
+      "id": "b01579cd-2c62-44f4-9783-812f58a6a79e",
+      "name": "Wait",
+      "webhookId": "46865711-836b-4997-95cd-20b6f7076998"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d3ada943-9245-4d1b-a957-70b67b343659",
+              "leftValue": "={{$json[\"name\"].endsWith(\".xlsx\").toString()}}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        368
+      ],
+      "id": "db644bb4-a555-46b3-9d72-321caac97bc8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        944,
+        368
+      ],
+      "id": "6635ad3d-0cb1-4159-ae84-a6012947a0b6",
+      "name": "Download Aging Report",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const batchSize = 1000;\nconst data = $input.all().map(item => item.json);\nconst batches = [];\n\nfor (let i = 0; i < data.length; i += batchSize) {\n  batches.push(data.slice(i, i + batchSize));\n}\n\nreturn batches.map(batch => ({ json: { data: batch } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        368
+      ],
+      "id": "1a084e02-8b9d-4e59-aa1d-3e6ef7ba250b",
+      "name": "Format aging report data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cd927dc-8dcd-457a-9de5-e81a6c9adefc",
+              "name": "success",
+              "value": "true",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2288,
+        368
+      ],
+      "id": "915e381b-88dd-4504-b42c-33786bac9897",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Search Aging Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Aging Report": {
+      "main": [
+        [
+          {
+            "node": "Format aging report data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert documents": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extract Records from Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Records from Batch": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Aging Report": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Download Aging Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Aging Report": {
+      "main": [
+        [
+          {
+            "node": "Extract Aging Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format aging report data": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "06534aa7-fb13-466e-b23e-3784c56cd3b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "3hW7enNu4lSsZ9U8",
+  "tags": []
+}

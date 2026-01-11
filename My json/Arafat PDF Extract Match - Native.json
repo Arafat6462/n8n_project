@@ -1,0 +1,522 @@
+{
+  "name": "Arafat PDF Extract Match - Native",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "921d2070-ba00-4953-86c6-3fedc7de8e55",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -5920,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "='1vYzxmtQUYzPb-a-OQM5USe_r0CNtLPFS' in parents and trashed = false and mimeType = 'application/pdf'",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "webViewLink",
+            "name",
+            "id"
+          ]
+        }
+      },
+      "id": "50de2b36-f5b1-4625-bf54-4bb1c197a530",
+      "name": "Search PDFs in Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -5696,
+        -16
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "4fc2447a-afc8-4195-bb41-d8479234397d",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -5472,
+        -16
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "RBk7ynJ7s7iPby1h",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "f5f22858-69f3-4f46-b27a-568250c94666",
+      "name": "Extract Text from PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -5248,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare the extracted text for AI processing\n// Keep filename from the Download PDF node\nconst items = $input.all();\nconst results = [];\n\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  \n  // Get filename from the JSON that was passed through\n  const filename = item.json.name || `pdf_${i + 1}.pdf`;\n  let rawText = item.json.data || '';\n  \n  // Clean up the raw text\n  rawText = rawText\n    .replace(/\\x00/g, '') // Remove null bytes\n    .replace(/[\\r\\n]+/g, '\\n') // Normalize line breaks\n    .replace(/\\n{3,}/g, '\\n\\n') // Reduce multiple blank lines\n    .trim();\n  \n  // Check if we got any usable text\n  const hasUsableText = rawText.length > 50 && /\\d/.test(rawText);\n  \n  results.push({\n    json: {\n      filename: filename,\n      raw_text: rawText,\n      text_length: rawText.length,\n      has_usable_text: hasUsableText\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "673a2d19-80f2-444a-9321-b92d58b813a4",
+      "name": "Prepare Text for AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5024,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-3.5-turbo",
+          "mode": "list"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "26b060e5-5fda-4047-87ec-c619f366b254",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -4736,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "6EfX4cdsNaaCee1t",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are extracting financial data from a check/payment document.\n\nThe text contains check deposit information with this key pattern:\n\"Batch: X, Tran: X, Date: YYYYMMDD, Amount: XXXX.XX, Acc#: XXXXXXX, Check#: XXXX\"\n\nFOR EACH UNIQUE CHECK FOUND, extract:\n\n1. **Invoice/Transaction entry**:\n   - invoice_number: Use the transaction identifier or \"UNKNOWN\" if not found\n   - check_number: The Check# value\n   - invoice_date: Convert Date (YYYYMMDD) to YYYY-MM-DD format\n   - net_amount: The Amount value (decimal with 2 places)\n   - account_number: The Acc# value\n\n2. **Check summary**:\n   - check_number: The Check# value\n   - total_amount: The Amount value\n   - client_name: Extract company name if visible, otherwise \"Unknown Payer\"\n\nIMPORTANT:\n- Look for \"Batch: X, Tran: X, Date: XXXXXXXX, Amount: XXXX.XX\" patterns\n- Each unique check_number should appear once\n- Return ONLY valid JSON array, no markdown or extra text\n\nExample output:\n[\n  {\"invoice_number\": \"TRAN-1\", \"check_number\": \"7674\", \"invoice_date\": \"2025-11-24\", \"net_amount\": \"1492.73\", \"account_number\": \"2019140\"},\n  {\"check_number\": \"7674\", \"total_amount\": \"1492.73\", \"client_name\": \"Unknown Payer\"},\n  {\"uploaded_file_name\": \"{{ $json.filename }}\"}\n]\n\nFilename: {{ $json.filename }}\n\nDocument text:\n{{ $json.raw_text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert financial document extraction AI. You extract check numbers, amounts, dates, and account numbers from bank deposit records. Return ONLY valid JSON arrays with no additional text."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "8f6df591-9cba-473c-89e0-1fabce976b3f",
+      "name": "AI Extract Invoice Data",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -4800,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process AI output and structure for MongoDB\n// This matches production schema: text, uploaded_file_name, verified_data\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  // Get filename from the input\n  const preparedData = $('Prepare Text for AI').all();\n  const filename = preparedData.length > 0 ? preparedData[0].json.filename : 'unknown.pdf';\n  \n  let extractedData = [];\n  \n  try {\n    let text = item.json.text || item.json.response || item.json.output || '';\n    \n    // If text is empty, try the whole json\n    if (!text && typeof item.json === 'object') {\n      text = JSON.stringify(item.json);\n    }\n    \n    // Clean up JSON if wrapped in code blocks\n    if (typeof text === 'string') {\n      text = text.replace(/```json\\n?|```\\n?/g, '').trim();\n      \n      // Try to find JSON array in the text\n      const jsonMatch = text.match(/\\[\\s*\\{[\\s\\S]*\\}\\s*\\]/);\n      if (jsonMatch) {\n        text = jsonMatch[0];\n      }\n      \n      extractedData = JSON.parse(text);\n    } else if (Array.isArray(text)) {\n      extractedData = text;\n    }\n    \n    // Ensure filename is in the data\n    const hasFilename = extractedData.some(item => item.uploaded_file_name);\n    if (!hasFilename) {\n      extractedData.push({ uploaded_file_name: filename });\n    }\n    \n  } catch (e) {\n    console.log('Parse error:', e.message);\n    extractedData = [\n      { error: 'Failed to parse AI response', message: e.message },\n      { uploaded_file_name: filename }\n    ];\n  }\n  \n  // Create record matching production schema\n  results.push({\n    json: {\n      text: JSON.stringify(extractedData),\n      uploaded_file_name: filename,\n      verified_data: \"no\",\n      created_at: new Date().toISOString()\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "6f7ee396-ef73-4222-937f-ce49a0453903",
+      "name": "Structure for MongoDB",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4448,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_extracted_text",
+        "fields": "text,uploaded_file_name,verified_data,created_at",
+        "options": {}
+      },
+      "id": "0ea4a194-c1fe-4405-87d6-445ef659c9f4",
+      "name": "Insert Extracted Data",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -4224,
+        -16
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "arafat_lockbox",
+        "options": {}
+      },
+      "id": "1a450836-8242-43f4-b5a6-0d71b3cf4dd2",
+      "name": "Read Lockbox Data",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -4000,
+        -16
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Match extracted data with lockbox checks\nconst extractedRecords = $('Insert Extracted Data').all();\nconst lockboxRecords = $input.all();\nconst lockboxData = lockboxRecords.map(i => i.json);\n\nconst results = [];\n\nfor (const record of extractedRecords) {\n  try {\n    const extractedItems = JSON.parse(record.json.text || '[]');\n    const filename = record.json.uploaded_file_name;\n    \n    // Track check summaries for later reference\n    const checkSummaries = {};\n    extractedItems\n      .filter(item => item.total_amount && !item.invoice_number)\n      .forEach(item => {\n        checkSummaries[item.check_number] = item;\n      });\n    \n    // Process invoice entries\n    for (const item of extractedItems) {\n      // Skip summary records, filename entries, and errors\n      if (!item.check_number || item.uploaded_file_name || item.error || item.total_amount) continue;\n      \n      const checkNumber = item.check_number?.toString();\n      const invoiceNumber = item.invoice_number?.toString() || 'UNKNOWN';\n      const amount = parseFloat(item.net_amount || 0);\n      const checkSummary = checkSummaries[checkNumber] || {};\n      \n      // Find matching lockbox entry by check number\n      const lockboxMatch = lockboxData.find(lb => {\n        const lbCheckNum = (lb['Check Number'] || lb.check_number || '').toString();\n        return lbCheckNum === checkNumber;\n      });\n      \n      // Get client name from check summary or lockbox\n      const clientName = checkSummary.client_name || lockboxMatch?.['Client Name'] || lockboxMatch?.client_name || '';\n      const totalAmount = parseFloat(checkSummary.total_amount || lockboxMatch?.Amount || amount);\n      \n      results.push({\n        json: {\n          reference: lockboxMatch?.Sequence || lockboxMatch?.reference || null,\n          approved: 'AI',\n          client_id: (lockboxMatch?.['Client ID'] || lockboxMatch?.client_id || '').toString(),\n          client_name: clientName,\n          created_At: new Date().toISOString().split('T')[0],\n          customer_id: '',\n          fee_amount: '0',\n          file_name: filename,\n          invoice_details: invoiceNumber,\n          invoice_date: item.invoice_date || '',\n          memo: `Check ${checkNumber}`,\n          net_amount: amount.toFixed(2),\n          payment_number: checkNumber,\n          remittance_details: [item],\n          reviewing: 'no',\n          total_amount: totalAmount.toFixed(2),\n          transaction_amount: totalAmount,\n          transaction_status: lockboxMatch ? 'matched' : 'unmatched',\n          type: 'lockbox'\n        }\n      });\n    }\n  } catch (e) {\n    console.log('Error processing record:', e.message);\n  }\n}\n\n// Return results or a message if no data\nif (results.length === 0) {\n  return [{\n    json: {\n      message: 'No invoice data found to match',\n      transaction_status: 'no_data'\n    }\n  }];\n}\n\nreturn results;"
+      },
+      "id": "5c214777-08f1-49ef-a238-9f84b7807740",
+      "name": "Match with Lockbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3776,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "matched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "match-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "matched"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "unmatched",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "unmatch-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unmatched"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.transaction_status }}",
+                    "rightValue": "no_data",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "nodata-cond"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ac290be-830b-4893-8b78-c8190f540d5f",
+      "name": "Status Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -3552,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_paymentrecords",
+        "fields": "reference,approved,client_id,client_name,created_At,customer_id,fee_amount,file_name,invoice_details,invoice_date,memo,net_amount,payment_number,remittance_details,reviewing,total_amount,transaction_amount,transaction_status,type",
+        "options": {}
+      },
+      "id": "7b15c662-0f95-41a0-a11e-1eb4335916f2",
+      "name": "Insert Matched Records",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -3328,
+        -208
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_paymentrecords",
+        "fields": "reference,approved,client_id,client_name,created_At,customer_id,fee_amount,file_name,invoice_details,invoice_date,memo,net_amount,payment_number,remittance_details,reviewing,total_amount,transaction_amount,transaction_status,type",
+        "options": {}
+      },
+      "id": "aa4f21e5-e858-4a1f-b87f-a3eb427e1e59",
+      "name": "Insert Unmatched Records",
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -3328,
+        -16
+      ],
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5b724ece-398e-427f-8eb2-ccd7183eb3e0",
+      "name": "No Data Found",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -3328,
+        176
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search PDFs in Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search PDFs in Drive": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Prepare Text for AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Text for AI": {
+      "main": [
+        [
+          {
+            "node": "AI Extract Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Extract Invoice Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Extract Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Structure for MongoDB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure for MongoDB": {
+      "main": [
+        [
+          {
+            "node": "Insert Extracted Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Extracted Data": {
+      "main": [
+        [
+          {
+            "node": "Read Lockbox Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Lockbox Data": {
+      "main": [
+        [
+          {
+            "node": "Match with Lockbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match with Lockbox": {
+      "main": [
+        [
+          {
+            "node": "Status Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Switch": {
+      "main": [
+        [
+          {
+            "node": "Insert Matched Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert Unmatched Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Data Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c1b61bb4-6aea-49ae-9d39-df9a8a727b6c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "UAV2QUTGqhaBv5cQ",
+  "tags": []
+}

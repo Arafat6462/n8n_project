@@ -1,0 +1,322 @@
+{
+  "name": "Insert DB",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "dc852ec1-5fd5-45de-842e-df002c874962",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -192
+      ],
+      "id": "520f8cba-8086-4dae-9ff8-28f281da9064",
+      "name": "Return item"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_extracted_text",
+        "fields": "=invoice_number, check_number, invoice_date,net_amount",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -192
+      ],
+      "id": "c5d7458b-67d3-4cd8-a719-b68038219f8d",
+      "name": "MongoDB Insert",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Manual Trigger": [
+      {
+        "json": {
+          "invoice_number": "4803470",
+          "check_number": "7674",
+          "invoice_date": "2025-10-05",
+          "net_amount": "1492.73"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51556469",
+          "check_number": "6816423",
+          "invoice_date": "2025-07-25",
+          "net_amount": "1593.75"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "61554744",
+          "check_number": "2600318638",
+          "invoice_date": "2025-07-04",
+          "net_amount": "1390.80"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51557000",
+          "check_number": "2600318638",
+          "invoice_date": "2025-08-01",
+          "net_amount": "1381.65"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51559243",
+          "check_number": "2600318638",
+          "invoice_date": "2025-09-05",
+          "net_amount": "2785.80"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51565717",
+          "check_number": "6815279",
+          "invoice_date": "2025-10-20",
+          "net_amount": "9568.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51568076",
+          "check_number": "16033",
+          "invoice_date": "2025-10-31",
+          "net_amount": "1934.48"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "4803717",
+          "check_number": "20672",
+          "invoice_date": "2025-11-14",
+          "net_amount": "277.96"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "216858",
+          "check_number": "6234285",
+          "invoice_date": "2025-11-07",
+          "net_amount": "11547.07"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51571202",
+          "check_number": "34908",
+          "invoice_date": "2025-11-14",
+          "net_amount": "1200.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51571251",
+          "check_number": "119448",
+          "invoice_date": "2025-11-14",
+          "net_amount": "2112.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51558468",
+          "check_number": "112001615",
+          "invoice_date": "2025-11-20",
+          "net_amount": "42640.24"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51558705",
+          "check_number": "112001615",
+          "invoice_date": "2025-11-20",
+          "net_amount": "1370.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51558708",
+          "check_number": "112001615",
+          "invoice_date": "2025-11-20",
+          "net_amount": "4961.75"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51571206",
+          "check_number": "542157",
+          "invoice_date": "2025-11-14",
+          "net_amount": "1006.50"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51568172",
+          "check_number": "2164612",
+          "invoice_date": "2025-11-21",
+          "net_amount": "18000.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "SLS7L1246",
+          "check_number": "307478",
+          "invoice_date": "2025-11-14",
+          "net_amount": "4610.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "4803523",
+          "check_number": "54622",
+          "invoice_date": "2025-10-17",
+          "net_amount": "1166.74"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "216857",
+          "check_number": "6234170",
+          "invoice_date": "2025-11-02",
+          "net_amount": "26793.61"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51568304",
+          "check_number": "356",
+          "invoice_date": "2025-11-07",
+          "net_amount": "1391.60"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "551570999",
+          "check_number": "356",
+          "invoice_date": "2025-11-14",
+          "net_amount": "1392.60"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "4803732R1",
+          "check_number": "14103",
+          "invoice_date": "2025-11-18",
+          "net_amount": "6940.94"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "4803768",
+          "check_number": "274229",
+          "invoice_date": "2025-11-18",
+          "net_amount": "482.80"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "217057",
+          "check_number": "1587",
+          "invoice_date": "2025-11-14",
+          "net_amount": "971.58"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51570817",
+          "check_number": "122680",
+          "invoice_date": "2025-11-07",
+          "net_amount": "2112.00"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51565639",
+          "check_number": "16072",
+          "invoice_date": "2025-10-17",
+          "net_amount": "1700.50"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51567661",
+          "check_number": "16072",
+          "invoice_date": "2025-10-24",
+          "net_amount": "1452.25"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "51570778",
+          "check_number": "541935",
+          "invoice_date": "2025-11-18",
+          "net_amount": "1042.19"
+        }
+      },
+      {
+        "json": {
+          "invoice_number": "4803603",
+          "check_number": "6626",
+          "invoice_date": "2025-11-19",
+          "net_amount": "2411.70"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Return item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return item": {
+      "main": [
+        [
+          {
+            "node": "MongoDB Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1fa07252-ad2e-4c69-9fac-8c66971f1eaf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "GPCK6MNfLLlxDCoA",
+  "tags": []
+}

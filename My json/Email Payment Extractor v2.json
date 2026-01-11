@@ -1,0 +1,260 @@
+{
+  "name": "Email Payment Extractor v2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2288,
+        528
+      ],
+      "id": "31da25c7-c791-4ce3-be38-944bfc1f0b27",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {
+          "q": "subject:(payment OR remittance OR ACH OR invoice OR EFT)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -2064,
+        528
+      ],
+      "id": "02670ed6-abd8-4d1f-a3de-ffa45e46c85f",
+      "name": "Gmail: Get Payment Emails",
+      "webhookId": "a5cc968c-96c7-4e9f-835f-4959622d77e4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0UnPDfGdgOmvQwTn",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// ROBUST MULTI-FORMAT EMAIL PAYMENT EXTRACTOR v2\n// Supports: Paymerang, Coupa, IPG, Deloitte, Kaiser, BILL\n// Output Schema: { PaymentAmount, NetAmount, Payor, PaymentID, REMITTANCE[] }\n// ============================================================\n\n// Helper to normalize text (critical for regex reliability)\nfunction normalizeText(text) {\n  return text\n    .replace(/<[^>]+>/g, ' ')           // Remove HTML tags\n    .replace(/<#[^>]+>/g, '')           // Remove n8n artifacts\n    .replace(/&nbsp;/g, ' ')            // Replace nbsp\n    .replace(/&amp;/g, '&')             // Replace &amp;\n    .replace(/\\r\\n/g, '\\n')             // Normalize line breaks\n    .replace(/\\s+/g, ' ')               // Collapse whitespace to single space\n    .trim();\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  // Get email content - prioritize textPlain for cleaner parsing\n  let emailText = '';\n  \n  // Try different body sources\n  if (item.json.textPlain) {\n    emailText = item.json.textPlain;\n  } else if (item.json.text) {\n    emailText = item.json.text;\n  } else if (item.json.snippet) {\n    emailText = item.json.snippet;\n  } else if (item.json.body) {\n    emailText = item.json.body;\n  } else if (item.json.payload?.body?.data) {\n    // Base64 decode if needed\n    emailText = Buffer.from(item.json.payload.body.data, 'base64').toString('utf8');\n  }\n  \n  const emailSubject = item.json.subject || '';\n  const emailDate = item.json.date || item.json.internalDate || new Date().toISOString();\n  // Ensure messageId is a string\n  const messageId = (item.json.id || item.json.threadId || '').toString();\n  const emailFrom = item.json.from?.emailAddress || item.json.from || '';\n  \n  // Normalize text - remove HTML, extra whitespace, but preserve structure\n  const cleanText = normalizeText(emailText);\n  // Lowercase for detection\n  const textLower = cleanText.toLowerCase();\n  \n  // ============================================================\n  // DETECT EMAIL TYPE - More specific matching first\n  // ============================================================\n  let emailType = 'unknown';\n  \n  // BILL.com detection - Check first as it's unique\n  if (textLower.includes('bill.com') || textLower.includes('bill support') || \n      textLower.includes(\"'bill'\") || textLower.includes('receive money in your bank account from')) {\n    emailType = 'bill';\n  }\n  // Paymerang - check for specific keywords\n  else if (textLower.includes('paymerang') || textLower.includes('support@paymerang.com')) {\n    emailType = 'paymerang';\n  }\n  // Coupa Pay\n  else if (textLower.includes('coupa pay') || textLower.includes('coupa.com') || \n           textLower.includes('coupa supplier portal')) {\n    emailType = 'coupa';\n  }\n  // IPG SAP\n  else if (textLower.includes('payment notice from ipg') || textLower.includes('sap business network')) {\n    emailType = 'ipg';\n  }\n  // Deloitte\n  else if (textLower.includes('deloitte services lp') || textLower.includes('1-800-deloitte')) {\n    emailType = 'deloitte';\n  }\n  // Kaiser / Generic ACH with Vendor ID format\n  else if (textLower.includes('@kp.org') || \n           (textLower.includes('vendor id') && textLower.includes('payment id') && textLower.includes('payment amount'))) {\n    emailType = 'kaiser';\n  }\n  // Generic fallback\n  else if (textLower.includes('invoice') && (textLower.includes('payment') || textLower.includes('amount'))) {\n    emailType = 'generic';\n  }\n  \n  // Skip if we can't identify the email type\n  if (emailType === 'unknown') {\n    continue;\n  }\n  \n  // ============================================================\n  // INITIALIZE OUTPUT STRUCTURE\n  // ============================================================\n  let extractedData = {\n    PaymentAmount: 0,\n    NetAmount: 0,\n    Payor: '',\n    PaymentID: null,\n    REMITTANCE: [],\n    // Metadata\n    _emailType: emailType,\n    _emailId: messageId,\n    _emailDate: emailDate,\n    _emailSubject: emailSubject,\n    _extractedAt: new Date().toISOString()\n  };\n  \n  // ============================================================\n  // BILL.COM PARSER (NEW)\n  // ============================================================\n  if (emailType === 'bill') {\n    // Payor patterns\n    const payorMatch1 = cleanText.match(/from\\s+([A-Za-z0-9\\s&.,'-]+?)\\s+for the invoice/i);\n    const payorMatch2 = cleanText.match(/([A-Za-z0-9\\s&.,'-]+?)\\s+initiated a payment of/i);\n    const payorMatch3 = cleanText.match(/from\\s+'?BILL'?\\s+via\\s+([A-Za-z0-9\\s&.,'-]+?)(?:\\s+|$)/i);\n    \n    extractedData.Payor = (payorMatch1 ? payorMatch1[1] : payorMatch2 ? payorMatch2[1] : payorMatch3 ? payorMatch3[1] : 'BILL Network').trim();\n    \n    // Amount - now simpler with collapsed whitespace\n    const amountMatch = cleanText.match(/(?:initiated a payment of|payment of|Total:|Amount)\\s*\\$?([0-9,]+\\.\\d{2})/i);\n    if (amountMatch) {\n      extractedData.PaymentAmount = parseFloat(amountMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    // Payment Reference\n    const refMatch = cleanText.match(/Payment Reference\\s*([A-Za-z0-9\\s-]+)/i);\n    const memoMatch = cleanText.match(/Memo\\s*(?:Acct\\s*(\\d+)\\s*-\\s*)?Inv\\s*([A-Za-z0-9]+)/i);\n    \n    if (refMatch) {\n      extractedData.PaymentID = refMatch[1].trim();\n    } else if (memoMatch) {\n      extractedData.PaymentID = memoMatch[2]; // Use Inv # as fallback ID\n    }\n    \n    // Remittance Table\n    const invoicePattern = /(\\d{6,})\\s+(\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})\\s+\\$?([0-9,]+\\.\\d{2})\\s+\\$?([0-9,]+\\.\\d{2})/gi;\n    let match;\n    while ((match = invoicePattern.exec(cleanText)) !== null) {\n        // Avoid capturing amounts if they appear in non-table context (basic check)\n        extractedData.REMITTANCE.push({\n          InvNumber: match[1],\n          InvDate: match[2],\n          Description: 'BILL Payment',\n          OrigAmt: '$' + match[3],\n          NetAmt: '$' + match[4]\n        });\n    }\n    \n    // Fallback if no table found but we have Memo with Inv number\n    if (extractedData.REMITTANCE.length === 0 && memoMatch) {\n      extractedData.REMITTANCE.push({\n        InvNumber: memoMatch[2],\n        InvDate: '',\n        Description: 'BILL Payment' + (memoMatch[1] ? ' - Acct ' + memoMatch[1] : ''),\n        OrigAmt: '$' + extractedData.PaymentAmount.toFixed(2),\n        NetAmt: '$' + extractedData.NetAmount.toFixed(2)\n      });\n    }\n  }\n  \n  // ============================================================\n  // PAYMERANG PARSER\n  // ============================================================\n  else if (emailType === 'paymerang') {\n    // Payment Amount: $572.00\n    const paymentAmountMatch = cleanText.match(/Payment\\s*Amount:\\s*\\$?([\\d,]+\\.?\\d*)/i);\n    extractedData.PaymentAmount = paymentAmountMatch \n      ? parseFloat(paymentAmountMatch[1].replace(/,/g, '')) \n      : 0;\n    \n    // Net Amount: $572.00\n    const netAmountMatch = cleanText.match(/Net\\s*Amount:\\s*\\$?([\\d,]+\\.?\\d*)/i);\n    extractedData.NetAmount = netAmountMatch \n      ? parseFloat(netAmountMatch[1].replace(/,/g, '')) \n      : extractedData.PaymentAmount;\n    \n    // Payor\n    const payorMatch1 = cleanText.match(/Payor:\\s*([A-Za-z0-9\\s&.,'-]+?)(?:\\s+Payment\\s*ID|\\n|$)/i);\n    const payorMatch2 = cleanText.match(/via ACH from\\s+([A-Za-z0-9\\s&.,'-]+?)\\./i);\n    extractedData.Payor = payorMatch1 ? payorMatch1[1].trim() : payorMatch2 ? payorMatch2[1].trim() : 'Connell Hospitality LLC';\n    \n    // Payment ID: 150754568\n    const paymentIdMatch = cleanText.match(/Payment\\s*ID:\\s*(\\d+)/i);\n    extractedData.PaymentID = paymentIdMatch ? parseInt(paymentIdMatch[1]) : null;\n    \n    // REMITTANCE table\n    const remittancePattern = /(\\d{5,})\\s+(\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})\\s+([^$]+?)\\s+\\$?([0-9,]+\\.\\d{2})\\s+\\$?[0-9,]+\\.\\d{2}\\s+\\$?([0-9,]+\\.\\d{2})/gi;\n    let match;\n    while ((match = remittancePattern.exec(cleanText)) !== null) {\n      extractedData.REMITTANCE.push({\n        InvNumber: match[1],\n        InvDate: match[2],\n        Description: match[3].trim().replace(/\\s+/g, ' '),\n        OrigAmt: '$' + match[4],\n        NetAmt: '$' + match[5]\n      });\n    }\n  }\n  \n  // ============================================================\n  // COUPA PAY PARSER\n  // ============================================================\n  else if (emailType === 'coupa') {\n    // \"has sent you a 835.20 USD payment\"\n    const amountMatch = cleanText.match(/sent you a\\s+([\\d,]+\\.?\\d*)\\s*([A-Z]{3})\\s*payment/i);\n    if (amountMatch) {\n      extractedData.PaymentAmount = parseFloat(amountMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    // Payor\n    const payorMatch = cleanText.match(/([A-Za-z0-9\\s&.,'-]+?)\\s+has sent you/i);\n    extractedData.Payor = payorMatch ? payorMatch[1].trim() : '';\n    \n    // Payment reference\n    const refMatch = cleanText.match(/payment reference[^:]*:\\s*[^\\d]*([\\d]+-[\\d]+)/i);\n    extractedData.PaymentID = refMatch ? refMatch[1] : null;\n    \n    // Invoice from table\n    const invoicePattern = /(\\d{6,})\\s*\\([^)]*\\)\\s*(\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})\\s+([0-9,.]+)\\s*[A-Z]+\\s+[0-9,.]+\\s*[A-Z]+\\s+([0-9,.]+)\\s*[A-Z]+/gi;\n    let match;\n    while ((match = invoicePattern.exec(cleanText)) !== null) {\n      extractedData.REMITTANCE.push({\n        InvNumber: match[1],\n        InvDate: match[2],\n        Description: 'Coupa Payment',\n        OrigAmt: '$' + match[3].replace(/,/g, ''),\n        NetAmt: '$' + match[4].replace(/,/g, '')\n      });\n    }\n  }\n  \n  // ============================================================\n  // IPG / SAP BUSINESS NETWORK PARSER\n  // ============================================================\n  else if (emailType === 'ipg') {\n    // Amount: $715.00 USD\n    const amountMatch = cleanText.match(/Amount:\\s*\\$?([\\d,]+\\.?\\d*)/i);\n    if (amountMatch) {\n      extractedData.PaymentAmount = parseFloat(amountMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    // From: IPG\n    const fromMatch = cleanText.match(/From:\\s*([A-Za-z0-9\\s&.,'-]+?)(?:\\s+Contact:|\\n|$)/i);\n    extractedData.Payor = fromMatch ? fromMatch[1].trim() : 'IPG';\n    \n    // Payment Reference\n    const refMatch = cleanText.match(/Payment\\s*Reference:\\s*(\\d+)/i);\n    extractedData.PaymentID = refMatch ? parseInt(refMatch[1]) : null;\n    \n    // Single invoice\n    if (extractedData.PaymentID) {\n      const dateMatch = cleanText.match(/Date:\\s*(\\d{1,2}\\s+\\w+\\s+\\d{4})/i);\n      extractedData.REMITTANCE.push({\n        InvNumber: String(extractedData.PaymentID),\n        InvDate: dateMatch ? dateMatch[1] : '',\n        Description: 'IPG SAP Payment',\n        OrigAmt: '$' + extractedData.PaymentAmount.toFixed(2),\n        NetAmt: '$' + extractedData.NetAmount.toFixed(2)\n      });\n    }\n  }\n  \n  // ============================================================\n  // DELOITTE PARSER\n  // ============================================================\n  else if (emailType === 'deloitte') {\n    extractedData.Payor = 'Deloitte Services LP';\n    \n    // Check/EFT\n    const checkMatch = cleanText.match(/Check\\/EFT#:\\s*(\\d+)/i);\n    extractedData.PaymentID = checkMatch ? checkMatch[1] : null;\n    \n    // Total\n    const totalMatch = cleanText.match(/Total:\\s*([\\d,]+\\.\\d{2})/i);\n    if (totalMatch) {\n      extractedData.PaymentAmount = parseFloat(totalMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    // Invoice table\n    const invoicePattern = /([A-Za-z0-9][A-Za-z0-9-]+)\\s+(\\d{1,2}\\/\\d{1,2}\\/\\d{4})\\s+([0-9,]+\\.\\d{2})\\s+[0-9,]+\\.\\d{2}\\s+([0-9,]+\\.\\d{2})/gi;\n    let match;\n    while ((match = invoicePattern.exec(cleanText)) !== null) {\n      if (/^\\d{1,2}$/.test(match[1])) continue;\n      extractedData.REMITTANCE.push({\n        InvNumber: match[1],\n        InvDate: match[2],\n        Description: 'Deloitte Payment',\n        OrigAmt: '$' + match[3],\n        NetAmt: '$' + match[4]\n      });\n    }\n  }\n  \n  // ============================================================\n  // KAISER PERMANENTE / VALIDATE VENDOR ID PARSER\n  // ============================================================\n  else if (emailType === 'kaiser') {\n    // Payment Amount\n    const paymentAmountMatch = cleanText.match(/Payment\\s*Amount:\\s*([\\d,.]+)/i);\n    if (paymentAmountMatch) {\n      extractedData.PaymentAmount = parseFloat(paymentAmountMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    // Payor\n    const vendorMatch = cleanText.match(/Vendor\\s*:\\s*([A-Za-z0-9\\s&.,'-]+?)(?:\\s+Vendor Name|\\n|$)/i);\n    if (cleanText.toLowerCase().includes('@kp.org') || cleanText.toLowerCase().includes('kaiser')) {\n      extractedData.Payor = 'Kaiser Permanente';\n    } else {\n      extractedData.Payor = vendorMatch ? vendorMatch[1].trim() : 'Unknown';\n    }\n    \n    // Payment ID\n    const paymentIdMatch = cleanText.match(/Payment\\s*ID:\\s*(\\d+)/i);\n    extractedData.PaymentID = paymentIdMatch ? paymentIdMatch[1] : null;\n    \n    // Invoice table\n    const invoicePattern = /(\\d{1,2}\\/\\d{1,2}\\/\\d{4})\\s+\\d{1,2}:\\d{2}:\\d{2}\\s*[AP]M\\s+(\\d+)\\s+([0-9,.]+)\\s+[0-9,.]+\\s+([0-9,.]+)/gi;\n    let match;\n    while ((match = invoicePattern.exec(cleanText)) !== null) {\n      extractedData.REMITTANCE.push({\n        InvNumber: match[2],\n        InvDate: match[1],\n        Description: 'Kaiser Permanente Payment',\n        OrigAmt: '$' + parseFloat(match[3]).toFixed(2),\n        NetAmt: '$' + parseFloat(match[4]).toFixed(2)\n      });\n    }\n  }\n  \n  // ============================================================\n  // GENERIC PARSER (FALLBACK)\n  // ============================================================\n  else if (emailType === 'generic') {\n    const amountMatch = cleanText.match(/(?:Payment|Amount|Total):\\s*\\$?([\\d,]+\\.?\\d*)/i);\n    if (amountMatch) {\n      extractedData.PaymentAmount = parseFloat(amountMatch[1].replace(/,/g, ''));\n      extractedData.NetAmount = extractedData.PaymentAmount;\n    }\n    \n    const payorMatch = cleanText.match(/(?:From|Payor|Payer|Vendor):\\s*([A-Za-z0-9\\s&.,'-]+?)(?:\\s+|\\n|$)/i);\n    extractedData.Payor = payorMatch ? payorMatch[1].trim() : '';\n    \n    const idMatch = cleanText.match(/(?:Payment ID|Reference|Check)\\s*#?:\\s*(\\d+)/i);\n    extractedData.PaymentID = idMatch ? idMatch[1] : null;\n  }\n  \n  // ============================================================\n  // PUSH RESULT IF VALID\n  // ============================================================\n  if (extractedData.PaymentAmount > 0 || extractedData.REMITTANCE.length > 0) {\n    // Deduplicate REMITTANCE items (same InvNumber)\n    const seen = new Set();\n    extractedData.REMITTANCE = extractedData.REMITTANCE.filter(item => {\n      const key = item.InvNumber + '|' + item.NetAmt;\n      if (seen.has(key)) return false;\n      seen.add(key);\n      return true;\n    });\n    \n    results.push({ json: extractedData });\n  }\n}\n\n// Guard: No valid emails found\nif (results.length === 0) {\n  return [{ \n    json: { \n      error: 'No valid payment emails found', \n      count: 0,\n      _extractedAt: new Date().toISOString()\n    } \n  }];\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1840,
+        528
+      ],
+      "id": "ac43da8f-e869-4f44-aac9-b7bb6c401791",
+      "name": "Extract Payment Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-payment-amount",
+              "leftValue": "={{ $json.PaymentAmount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1616,
+        528
+      ],
+      "id": "f178e799-4239-42dc-b191-549537c8fc40",
+      "name": "Has Valid Payment?"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_email_payment_details",
+        "fields": "PaymentAmount,NetAmount,Payor,PaymentID,REMITTANCE,_emailType,_emailId,_emailDate,_emailSubject,_extractedAt",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -1392,
+        432
+      ],
+      "id": "509bca09-fc17-4168-81e6-86516edfe80b",
+      "name": "MongoDB: Insert Payment",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "log-skipped",
+              "name": "status",
+              "value": "skipped",
+              "type": "string"
+            },
+            {
+              "id": "log-reason",
+              "name": "reason",
+              "value": "={{ $json.error || 'Payment amount is 0 or negative' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1392,
+        624
+      ],
+      "id": "86c69bf8-a2be-43f7-beb0-39784052e5a2",
+      "name": "Log Skipped"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "log-success",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "log-type",
+              "name": "emailType",
+              "value": "={{ $json._emailType }}",
+              "type": "string"
+            },
+            {
+              "id": "log-amount",
+              "name": "amount",
+              "value": "={{ $json.PaymentAmount }}",
+              "type": "number"
+            },
+            {
+              "id": "log-payor",
+              "name": "payor",
+              "value": "={{ $json.Payor }}",
+              "type": "string"
+            },
+            {
+              "id": "log-remittance-count",
+              "name": "remittanceCount",
+              "value": "={{ $json.REMITTANCE.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1168,
+        432
+      ],
+      "id": "b7f8d6da-2c5d-4a9d-9b0b-638ca57c6ac8",
+      "name": "Log Success"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Get Payment Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Get Payment Emails": {
+      "main": [
+        [
+          {
+            "node": "Extract Payment Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Payment Data": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Payment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Payment?": {
+      "main": [
+        [
+          {
+            "node": "MongoDB: Insert Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MongoDB: Insert Payment": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "265424c7-e1d4-4c1f-9116-bb0fc0e45b03",
+  "meta": {
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "BcFnGppNkqtjB8ex",
+  "tags": []
+}

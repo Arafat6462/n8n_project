@@ -1,0 +1,31 @@
+store abc.json into new db
+
+
+new flow: payment matching:
+1. read all record from bank statement that are not Processed
+    if record ACH:
+        Search the record in the email by payorid(partial match) and amount (full match)
+        if found:
+            create a payment record fro each remittance/Invoice.
+            update the bank statement record as Processed
+    
+    elif record Lockbox:
+        read all record from lockbox that are not Processed
+        for each lockbox record:
+            search check number with "check record" (abc.json)
+             if found:
+                create a payment record fro each remittance/Invoice.
+                update the lockbox record as Processed
+                update the bank statement record as Processed
+    else:
+        make all bank statement record as Processed
+        
+
+
+2. read all record from payments that are not matched:
+
+    search invoce number with aging report:
+        if found and amount match:
+            update payment record as matched
+            
+

@@ -1,0 +1,188 @@
+{
+  "name": "Arafat Email Payment Extractor",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        176
+      ],
+      "id": "f66ca584-8ce5-486b-b9ac-58fde250ec32",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-payment-amount",
+              "leftValue": "={{ $json.PaymentAmount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        176
+      ],
+      "id": "d20ffadb-214f-49de-b074-c249e6c144aa",
+      "name": "Has Valid Payment?"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "arafat_email_payment_details",
+        "fields": "PaymentAmount,NetAmount,Payor,PaymentID,REMITTANCE",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        80
+      ],
+      "id": "45658229-2daa-41f8-9375-3ca24ff93724",
+      "name": "MongoDB - Insert Payment",
+      "credentials": {
+        "mongoDb": {
+          "id": "Hgwjf9aYe5JzpXBq",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        272
+      ],
+      "id": "b75ab6c3-52fd-4fad-a58d-487037d5c8db",
+      "name": "Log Skipped"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ========================================\n// PAYMENT DATA EXTRACTOR (No OCR/AI)\n// Extracts Paymerang ACH Payment info using Regex\n// ========================================\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  // Get email text content - try multiple fields\n  const emailText = item.json.text || item.json.snippet || item.json.bodyText || '';\n  const emailSubject = item.json.subject || '';\n  const emailDate = item.json.date || item.json.internalDate || new Date().toISOString();\n  const messageId = item.json.id || '';\n\n  // Skip if not a Paymerang ACH email\n  if (!emailText.toLowerCase().includes('paymerang') || \n      !emailText.toLowerCase().includes('ach')) {\n    continue;\n  }\n\n  // ========================================\n  // EXTRACT PAYMENT HEADER INFO\n  // ========================================\n  \n  // Payment Amount: $35,706.53\n  const paymentAmountMatch = emailText.match(/Payment\\s*Amount:\\s*\\$([\\d,]+\\.\\d{2})/i);\n  const paymentAmount = paymentAmountMatch \n    ? parseFloat(paymentAmountMatch[1].replace(/,/g, '')) \n    : 0;\n\n  // Net Amount: $35,706.53\n  const netAmountMatch = emailText.match(/Net\\s*Amount:\\s*\\$([\\d,]+\\.\\d{2})/i);\n  const netAmount = netAmountMatch \n    ? parseFloat(netAmountMatch[1].replace(/,/g, '')) \n    : paymentAmount;\n\n  // Fee Amount: $0.00\n  const feeAmountMatch = emailText.match(/Fee\\s*Amount:\\s*\\$([\\d,]+\\.\\d{2})/i);\n  const feeAmount = feeAmountMatch \n    ? parseFloat(feeAmountMatch[1].replace(/,/g, '')) \n    : 0;\n\n  // Payor: 248 292 N8 Owner LLC\n  const payorMatch = emailText.match(/Payor:\\s*([^\\n]+?)(?:\\s*Payment\\s*ID|$)/i);\n  const payor = payorMatch ? payorMatch[1].trim() : '';\n\n  // Payment ID: 147691081\n  const paymentIdMatch = emailText.match(/Payment\\s*ID:\\s*(\\d+)/i);\n  const paymentId = paymentIdMatch ? parseInt(paymentIdMatch[1]) : null;\n\n  // ========================================\n  // EXTRACT REMITTANCE TABLE ROWS\n  // ========================================\n  \n  const remittance = [];\n  \n  // Pattern to match remittance lines:\n  // 216097 10/03/25 Customer No: 50081767 - Week Worked: $17,339.18 $0.00 $17,339.18\n  // This regex handles the messy HTML artifacts like <#m_-3837206446610211260_>\n  \n  const cleanText = emailText.replace(/<#[^>]+>/g, '') // Remove HTML artifacts\n                             .replace(/\\s+/g, ' '); // Normalize whitespace\n  \n  // Match invoice rows - format: InvNumber InvDate Description $OrigAmt $Discount $NetAmt\n  const invoicePattern = /(\\d{5,})\\s+(\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})\\s+([^$]+?)\\s*\\$([\\d,]+\\.\\d{2})\\s*\\$[\\d,]+\\.\\d{2}\\s*\\$([\\d,]+\\.\\d{2})/gi;\n  \n  let match;\n  while ((match = invoicePattern.exec(cleanText)) !== null) {\n    remittance.push({\n      InvNumber: match[1],\n      InvDate: match[2],\n      Description: match[3].trim().replace(/\\s+/g, ' '),\n      OrigAmt: '$' + match[4],\n      NetAmt: '$' + match[5]\n    });\n  }\n\n  // ========================================\n  // BUILD OUTPUT OBJECT\n  // ========================================\n  \n  const extractedData = {\n    PaymentAmount: paymentAmount,\n    NetAmount: netAmount,\n    FeeAmount: feeAmount,\n    Payor: payor,\n    PaymentID: paymentId,\n    REMITTANCE: remittance,\n    // Metadata\n    _emailId: messageId,\n    _emailDate: emailDate,\n    _extractedAt: new Date().toISOString()\n  };\n\n  results.push({ json: extractedData });\n}\n\n// Guard: If no valid emails found\nif (results.length === 0) {\n  return [{ json: { error: 'No valid Paymerang ACH emails found', count: 0 } }];\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        176
+      ],
+      "id": "2847fee4-a5b6-4312-b28a-2e714be1680d",
+      "name": "Extract Payment Data"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "simple": false,
+        "filters": {
+          "q": "from:arafat6462@gmail.com subject:ACH Payment"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -464,
+        176
+      ],
+      "id": "f949f0ff-f6e5-4866-aa9d-ab92a203a485",
+      "name": "Get Emails data",
+      "webhookId": "be8e4a90-0faa-4be7-8656-e51abf56f739",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0UnPDfGdgOmvQwTn",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Emails data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Payment?": {
+      "main": [
+        [
+          {
+            "node": "MongoDB - Insert Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Payment Data": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Payment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Emails data": {
+      "main": [
+        [
+          {
+            "node": "Extract Payment Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c677a28d-6200-42a6-adbe-42f659599fd6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad7b4b63fa1fcc410a191321287731df0efd93a008df20e5ccc04656d449aa2f"
+  },
+  "id": "S8qIGtxuJ0OeZgC7",
+  "tags": []
+}

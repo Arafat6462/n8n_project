@@ -1,0 +1,146 @@
+i want to create a new n8n json workflow named "Payment matching flow" for the following steps/tasks:
+
+Note:
+i already has all this mongodb collections:
+1. "arafat_bankTransactions" => {
+    _id: ObjectId('694ea99d0237b3a2f47a291d'),
+    'Record Type': 'Detail',
+    'Account Number': 6700092038,
+    'Account Name': 'NSG Lockbox',
+    Date: 45985,
+    'Credit Amount': 428348.29,
+    Code: 115,
+    Description: 'Lockbox Deposit',
+    Reference: 847621,
+    Memo: 'LOCKBOX DEPOSIT',
+    'Debit Amount': null
+}
+2. "arafat_email_payment_details" => {
+    _id: ObjectId('694eaa7b0237b3a2f47a7d54'),
+    PaymentAmount: 35706.53,
+    NetAmount: 35706.53,
+    Payor: '248 292 N8 Owner LLC',
+    PaymentID: 147691081,
+    REMITTANCE: [
+        {
+            InvNumber: '216097',
+            InvDate: '10/03/25',
+            Description: 'Customer No: 50081767 - Week Worked:',
+            OrigAmt: '$17,339.18',
+            NetAmt: '$17,339.18'
+        },
+        {
+            InvNumber: '216222',
+            InvDate: '10/06/25',
+            Description: 'Customer No: 50081767 - Week Worked: 10.05.25',
+            OrigAmt: '$18,367.35',
+            NetAmt: '$18,367.35'
+        }
+    ]
+}
+3."arafat_paymentrecords" => {
+    _id: ObjectId('693a89634a9ddbf3ad80a075'),
+    reference: 228738,
+    approved: 'AI',
+    client_id: '',
+    client_name: '',
+    created_At: '2025-12-22',
+    customer_id: '',
+    fee_amount: '0',
+    file_name: '',
+    invoice_details: '',
+    invoice_month: '',
+    memo: '248 292 N8 Owner VENDORPYMT Noor Staffing Group LL 11378328',
+    net_amount: '35706.53',
+    payment_number: '',
+    remittance_details: [],
+    reviewing: 'no',
+    total_amount: '35706.53',
+    transaction_amount: null,
+    transaction_status: 'unmatched',
+    type: 'ach'
+}
+4. "arafat_lockbox" => {
+    _id: ObjectId('694ea95f0237b3a2f47a28b1'),
+    Date: 20251124,
+    TransAmount: 1492.73,
+    'Tran #': 1,
+    'Item Type': 'Check',
+    'CHK Acct #': 2019140,
+    Amount: 1492.73,
+    'Check Number': 7674,
+    'R / T': 53104568,
+    Sequence: 4379869620,
+    'Batch Mode': 5,
+    'Run #': 1,
+    'Site Id': 5,
+    'Client ID': 292,
+    CID: 292,
+    'LBX Type': 'W'
+}
+5. "arafat_extracted_text" => {
+    _id: ObjectId('695204185d60b9884baec960'),
+    invoice_number: '4803470',
+    check_number: '7674',
+    invoice_date: '2025-10-05',
+    net_amount: '1492.73'
+}
+6. arafat_agingreports => {
+    _id: ObjectId('694eaa0d0237b3a2f47a2933'),
+    StaffingCompany: 'Noor Staffing Group LLC',
+    BranchName: '002 - Prompt Personnel Associates',
+    CustomerID: 1026,
+    CustomerName: 'EMPIRE STATE DEVELOPMENT CORP.',
+    DepartmentName: 'Corporate',
+    InvoiceNumber: '51568030',
+    DocumentReference: 'Temp Invoice',
+    PostedDate: 45961.6402777778,
+    InvoiceDate: 45961,
+    InvoiceAmount: 1950,
+    FinanceCharge: 0,
+    '1-30 days': 1950,
+    BalanceAmount: 1950,
+    DSO: 24,
+    CollectionAssociate: 'Irfat.Nafees',
+    PaymentAmount: 0,
+    WorkedByUser: 'Irfat.Nafees',
+    DocumentType: 'I'
+}
+
+
+
+Task 1:
+Read all record from "arafat_bankTransactions" mongo collection:
+    if "arafat_bankTransactions" "Description" field contains "ACH":
+        search the record in "arafat_email_payment_details" by "Payor" (partial/fuzzy match) and "PaymentAmount" (full match)
+
+        if found:
+            create a payment record for each remittance/invoice in "arafat_paymentrecords" with transaction_status: 'matched',   
+  
+        else:
+            create a payment record in "arafat_paymentrecords" with transaction_status: 'unmatched'
+
+    elif "arafat_bankTransactions" "Description" field contains "Lockbox":
+        read all record from "arafat_lockbox":
+        for each "arafat_lockbox" record where 'Item Type': 'Check':
+            search with "Check Number" from "arafat_extracted_text" check_number:
+              if found:
+                  create a payment record for each remittance/invoice in "arafat_paymentrecords" with transaction_status: 'matched'
+              else:
+                  create a payment record in "arafat_paymentrecords" with transaction_status: 'unmatched'
+
+    else:
+        create a payment record in "arafat_paymentrecords" with transaction_status: 'Not Processed'
+
+
+
+
+
+Task 2:
+ Read all record from "arafat_paymentrecords" where transaction_status is 'unmatched':
+    search with invoice number/reference in "arafat_agingreports":
+        if found and amount match:
+            update "arafat_paymentrecords" as matched
+
+
+

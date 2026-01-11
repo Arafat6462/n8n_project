@@ -1,0 +1,22 @@
+{
+    _id: ObjectId('693a89634a9ddbf3ad80a075'),
+    reference: 228738,
+    approved: 'AI',
+    client_id: '',
+    client_name: '',
+    created_At: '2025-12-22',
+    customer_id: '',
+    fee_amount: '0',
+    file_name: '',
+    invoice_details: '',
+    invoice_month: '',
+    memo: '248 292 N8 Owner VENDORPYMT Noor Staffing Group LL 11378328',
+    net_amount: '35706.53',
+    payment_number: '',
+    remittance_details: [],
+    reviewing: 'no',
+    total_amount: '35706.53',
+    transaction_amount: null,
+    transaction_status: 'unmatched',
+    type: 'ach'
+}

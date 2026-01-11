@@ -1,0 +1,24 @@
+{
+"PaymentAmount": 35706.53,
+"NetAmount": 35706.53,
+
+"Payor": "248 292 N8 Owner LLC",
+"PaymentID": 147691081,
+
+"REMITTANCE": [
+    {
+        "InvNumber": "216097",
+        "InvDate": "10/03/25",
+        "Description": "Customer No: 50081767 - Week Worked:",
+        "OrigAmt": "$17,339.18",
+        "NetAmt": "$17,339.18"
+    },
+    {
+        "InvNumber": "216222",
+        "InvDate": "10/06/25",
+        "Description": "Customer No: 50081767 - Week Worked: 10.05.25",
+        "OrigAmt": "$18,367.35",
+        "NetAmt": "$18,367.35"
+    }
+]
+}
