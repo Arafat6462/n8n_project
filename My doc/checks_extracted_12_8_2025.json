@@ -1,0 +1,785 @@
+[
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "114054",
+    "invoice_date": "2025-12-08",
+    "net_amount": "5867.76"
+  },
+  {
+    "check_number": "114054",
+    "total_amount": "5867.76",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "8647",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1073.88"
+  },
+  {
+    "check_number": "8647",
+    "total_amount": "1073.88",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "10399904",
+    "invoice_date": "2025-12-08",
+    "net_amount": "60478.12"
+  },
+  {
+    "check_number": "10399904",
+    "total_amount": "60478.12",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "16057",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1942.79"
+  },
+  {
+    "check_number": "16057",
+    "total_amount": "1942.79",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "20013",
+    "invoice_date": "2025-12-08",
+    "net_amount": "3556.67"
+  },
+  {
+    "check_number": "20013",
+    "total_amount": "3556.67",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "16088",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1480.00"
+  },
+  {
+    "check_number": "16088",
+    "total_amount": "1480.00",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "3000299746",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1181.25"
+  },
+  {
+    "check_number": "3000299746",
+    "total_amount": "1181.25",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "7224819681",
+    "invoice_date": "2025-12-08",
+    "net_amount": "6505.77"
+  },
+  {
+    "check_number": "7224819681",
+    "total_amount": "6505.77",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "37890",
+    "invoice_date": "2025-12-08",
+    "net_amount": "8600.50"
+  },
+  {
+    "check_number": "37890",
+    "total_amount": "8600.50",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "6340482",
+    "invoice_date": "2025-12-08",
+    "net_amount": "9053.49"
+  },
+  {
+    "check_number": "6340482",
+    "total_amount": "9053.49",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "6668",
+    "invoice_date": "2025-12-08",
+    "net_amount": "2498.08"
+  },
+  {
+    "check_number": "6668",
+    "total_amount": "2498.08",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "679112",
+    "invoice_date": "2025-12-08",
+    "net_amount": "38344.67"
+  },
+  {
+    "check_number": "679112",
+    "total_amount": "38344.67",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "5017",
+    "invoice_date": "2025-12-08",
+    "net_amount": "40823.86"
+  },
+  {
+    "check_number": "5017",
+    "total_amount": "40823.86",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "6749",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1087.50"
+  },
+  {
+    "check_number": "6749",
+    "total_amount": "1087.50",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "307614",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1288.00"
+  },
+  {
+    "check_number": "307614",
+    "total_amount": "1288.00",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "52341",
+    "invoice_date": "2025-12-08",
+    "net_amount": "2810.10"
+  },
+  {
+    "check_number": "52341",
+    "total_amount": "2810.10",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "679113",
+    "invoice_date": "2025-12-08",
+    "net_amount": "24782.74"
+  },
+  {
+    "check_number": "679113",
+    "total_amount": "24782.74",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "679114",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1702.40"
+  },
+  {
+    "check_number": "679114",
+    "total_amount": "1702.40",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "416",
+    "invoice_date": "2025-12-08",
+    "net_amount": "834.96"
+  },
+  {
+    "check_number": "416",
+    "total_amount": "834.96",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "103811",
+    "invoice_date": "2025-12-08",
+    "net_amount": "2308.50"
+  },
+  {
+    "check_number": "103811",
+    "total_amount": "2308.50",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "128856",
+    "invoice_date": "2025-12-08",
+    "net_amount": "10200.00"
+  },
+  {
+    "check_number": "128856",
+    "total_amount": "10200.00",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "9563",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1015.58"
+  },
+  {
+    "check_number": "9563",
+    "total_amount": "1015.58",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "3658",
+    "invoice_date": "2025-12-08",
+    "net_amount": "196.65"
+  },
+  {
+    "check_number": "3658",
+    "total_amount": "196.65",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "3549",
+    "invoice_date": "2025-12-08",
+    "net_amount": "96153.92"
+  },
+  {
+    "check_number": "3549",
+    "total_amount": "96153.92",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "2380",
+    "invoice_date": "2025-12-08",
+    "net_amount": "14127.69"
+  },
+  {
+    "check_number": "2380",
+    "total_amount": "14127.69",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "5021",
+    "invoice_date": "2025-12-08",
+    "net_amount": "23648.43"
+  },
+  {
+    "check_number": "5021",
+    "total_amount": "23648.43",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "8378",
+    "invoice_date": "2025-12-08",
+    "net_amount": "18613.88"
+  },
+  {
+    "check_number": "8378",
+    "total_amount": "18613.88",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "3535",
+    "invoice_date": "2025-12-08",
+    "net_amount": "10885.90"
+  },
+  {
+    "check_number": "3535",
+    "total_amount": "10885.90",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "8267",
+    "invoice_date": "2025-12-08",
+    "net_amount": "8120.94"
+  },
+  {
+    "check_number": "8267",
+    "total_amount": "8120.94",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "200",
+    "invoice_date": "2025-12-08",
+    "net_amount": "738.72"
+  },
+  {
+    "check_number": "200",
+    "total_amount": "738.72",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "224",
+    "invoice_date": "2025-12-08",
+    "net_amount": "3444.26"
+  },
+  {
+    "check_number": "224",
+    "total_amount": "3444.26",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "124780",
+    "invoice_date": "2025-12-08",
+    "net_amount": "3776.27"
+  },
+  {
+    "check_number": "124780",
+    "total_amount": "3776.27",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "45703843",
+    "invoice_date": "2025-12-08",
+    "net_amount": "60124.18"
+  },
+  {
+    "check_number": "45703843",
+    "total_amount": "60124.18",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "112016870",
+    "invoice_date": "2025-12-08",
+    "net_amount": "13667.68"
+  },
+  {
+    "check_number": "112016870",
+    "total_amount": "13667.68",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "41766",
+    "invoice_date": "2025-12-08",
+    "net_amount": "2180.37"
+  },
+  {
+    "check_number": "41766",
+    "total_amount": "2180.37",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "764188",
+    "invoice_date": "2025-12-08",
+    "net_amount": "3074.56"
+  },
+  {
+    "check_number": "764188",
+    "total_amount": "3074.56",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "1650860",
+    "invoice_date": "2025-12-08",
+    "net_amount": "59858.61"
+  },
+  {
+    "check_number": "1650860",
+    "total_amount": "59858.61",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "28705",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1972.00"
+  },
+  {
+    "check_number": "28705",
+    "total_amount": "1972.00",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "invoice_number": "ENTER_INVOICE_NUM",
+    "check_number": "123184",
+    "invoice_date": "2025-12-08",
+    "net_amount": "1988.64"
+  },
+  {
+    "check_number": "123184",
+    "total_amount": "1988.64",
+    "client_name": "Unknown"
+  },
+
+
+
+
+
+
+
+
+  
+  {
+    "uploaded_file_name": "Checks 12-08-2025.pdf"
+  }
+]
