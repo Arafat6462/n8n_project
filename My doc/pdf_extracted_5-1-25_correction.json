@@ -1,0 +1,907 @@
+[
+  {
+
+    "content": [
+      {
+        "invoice_number": "217243",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5979.46"
+      },
+      {
+        "invoice_number": "217244",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "6877.00"
+      },
+      {
+        "invoice_number": "217245",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "1583.40"
+      },
+      {
+        "invoice_number": "217246",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "22066.52"
+      },
+      {
+        "invoice_number": "217247",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "17534.00"
+      },
+      {
+        "invoice_number": "217249",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5336.50"
+      },
+      {
+        "invoice_number": "217250",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "10201.00"
+      },
+      {
+        "invoice_number": "217251",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5587.50"
+      },
+      {
+        "invoice_number": "217252",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "2891.00"
+      },
+      {
+        "invoice_number": "217260",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "4725.50"
+      },
+      {
+        "invoice_number": "217261",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "3945.00"
+      },
+      {
+        "check_number": "2060424",
+        "total_amount": "86726.88",
+        "client_name": "Hackensack Meridian Health, Inc."
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      // what about Discount Amounts? PDF page: 9/148
+      {
+        "invoice_number": "51563434",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "663.75"
+      },
+      {
+        "invoice_number": "51563435",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "7027.61"
+      },
+      {
+        "invoice_number": "51563459",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "1370.00"
+      },
+      {
+        "invoice_number": "51563460",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "1508.40"
+      },
+      {
+        "check_number": "112054316",
+        "total_amount": "9301.39",
+        "client_name": "Compass Group"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51563475",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "1571.00"
+      },
+      {
+        "invoice_number": "51565302",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-14",
+        "net_amount": "2901.40"
+      },
+      {
+        "invoice_number": "51565310",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-15",
+        "net_amount": "2389.57"
+      },
+      {
+        "invoice_number": "51565311",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-15",
+        "net_amount": "1096.00"
+      },
+      {
+        "invoice_number": "51565312",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-15",
+        "net_amount": "2227.50"
+      },
+      {
+        "invoice_number": "51565314",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-15",
+        "net_amount": "1860.00"
+      },
+      {
+        "invoice_number": "51565315",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-15",
+        "net_amount": "121.00"
+      },
+      {
+        "invoice_number": "51565394",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-16",
+        "net_amount": "849.70"
+      },
+      {
+        "invoice_number": "51565395",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-16",
+        "net_amount": "372.50"
+      },
+      {
+        "invoice_number": "51565403",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-16",
+        "net_amount": "71.30"
+      },
+      {
+        "invoice_number": "51565424",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-09",
+        "net_amount": "4532.14"
+      },
+      {
+        "invoice_number": "216299",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "2991.71"
+      },
+      {
+        "invoice_number": "216359",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-13",
+        "net_amount": "716.06"
+      },
+      {
+        "invoice_number": "216417",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-16",
+        "net_amount": "17671.91"
+      },
+      {
+        "invoice_number": "51563019",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "500.50"
+      },
+      {
+        "invoice_number": "51563023",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "1096.00"
+      },
+      {
+        "invoice_number": "51563024",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "124.00"
+      },
+      {
+        "invoice_number": "51563025",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "565.13"
+      },
+      {
+        "invoice_number": "51563026",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "1130.25"
+      },
+      {
+        "invoice_number": "51563049",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-03",
+        "net_amount": "1652.33"
+      },
+      {
+        "invoice_number": "51563202",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-07",
+        "net_amount": "1432.59"
+      },
+      {
+        "invoice_number": "51563203",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-07",
+        "net_amount": "179.81"
+      },
+      {
+        "invoice_number": "51563242",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-09",
+        "net_amount": "58.90"
+      },
+      {
+        "invoice_number": "51563243",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-09",
+        "net_amount": "2298.65"
+      },
+      {
+        "invoice_number": "51563268",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "1384.50"
+      },
+      {
+        "invoice_number": "51563432",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-12",
+        "net_amount": "1116.00"
+      },
+      {
+        "invoice_number": "51563433",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-12",
+        "net_amount": "5077.80"
+      },
+      {
+        "invoice_number": "51563439",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "268.13"
+      },
+      {
+        "invoice_number": "51563445",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "6683.04"
+      },
+      {
+        "invoice_number": "51563448",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "868.09"
+      },
+      {
+        "invoice_number": "51563449",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "1165.25"
+      },
+      {
+        "invoice_number": "51563467",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "260.00"
+      },
+      {
+        "invoice_number": "51563471",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-10",
+        "net_amount": "1568.63"
+      },
+      {
+        "invoice_number": "51565301",
+        "check_number": "112053506",
+        "invoice_date": "2025-10-14",
+        "net_amount": "2685.45"
+      },
+      {
+        "check_number": "112053506",
+        "total_amount": "102851.75",
+        "client_name": "Compass Group"
+      },
+
+
+
+
+
+
+
+
+
+      // Compass Group has 2nd check 112053506 with amount 0.00. pdf page: 17/148
+
+      {
+        "invoice_number": "CRM14",
+        "check_number": "500873",
+        "invoice_date": "2025-10-30",
+        "net_amount": "8773.89"
+      },
+      {
+        "invoice_number": "CRM15",
+        "check_number": "500873",
+        "invoice_date": "2025-11-46",
+        "net_amount": "3357.88"
+      },
+      {
+        "invoice_number": "CRM16",
+        "check_number": "500873",
+        "invoice_date": "2025-11-13",
+        "net_amount": "99.11"
+      },
+      {
+        "invoice_number": "CRM17",
+        "check_number": "500873",
+        "invoice_date": "2025-11-20",
+        "net_amount": "3649.59"
+      },
+      {
+        "check_number": "500873",
+        "total_amount": "15880.47",
+        "client_name": "Source Now"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51576203",
+        "check_number": "103649",
+        "invoice_date": "2025-12-05",
+        "net_amount": "497.76"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "103649",
+        "invoice_date": "2025-12-19",
+        "net_amount": "632.40"
+      },
+      {
+        "check_number": "103649",
+        "total_amount": "1130.16",
+        "client_name": "Archives LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51576203",
+        "check_number": "35024",
+        "invoice_date": "2025-12-05",
+        "net_amount": "960.00"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "35024",
+        "invoice_date": "2025-12-19",
+        "net_amount": "1200.00"
+      },
+      {
+        "check_number": "35024",
+        "total_amount": "2160.00",
+        "client_name": "200 Water SPE LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51576203",
+        "check_number": "29858",
+        "invoice_date": "2025-12-05",
+        "net_amount": "155.55"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "29858",
+        "invoice_date": "2025-12-19",
+        "net_amount": "197.63"
+      },
+      {
+        "check_number": "29858",
+        "total_amount": "353.18",
+        "client_name": "110 Horatio H LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51576203",
+        "check_number": "28269",
+        "invoice_date": "2025-12-05",
+        "net_amount": "124.44"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "28269",
+        "invoice_date": "2025-12-19",
+        "net_amount": "158.10"
+      },
+      {
+        "check_number": "28269",
+        "total_amount": "282.54",
+        "client_name": "Jane ST LP"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51576129",
+        "check_number": "3536",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1809.12"
+      },
+      {
+        "invoice_number": "51576665",
+        "check_number": "3536",
+        "invoice_date": "2025-12-12",
+        "net_amount": "556.64"
+      },
+      {
+        "check_number": "3536",
+        "total_amount": "2365.76",
+        "client_name": "Diversity Staffing"
+      },
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "4803845",
+        "check_number": "7701",
+        "invoice_date": "2025-11-23",
+        "net_amount": "2245.64"
+      },
+      {
+        "invoice_number": "4803894",
+        "check_number": "7701",
+        "invoice_date": "2025-11-30",
+        "net_amount": "1291.91"
+      },
+      {
+        "check_number": "7701",
+        "total_amount": "3537.55",
+        "client_name": "INSECT SHIELD MANUFACTURING, LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217776",
+        "check_number": "1689083",
+        "invoice_date": "2025-12-19",
+        "net_amount": "29467.39"
+      },
+      {
+        "check_number": "1689083",
+        "total_amount": "29467.39",
+        "client_name": "179 - WEST 37TH STREET HOTEL, LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217522",
+        "check_number": "1689132",
+        "invoice_date": "2025-12-05",
+        "net_amount": "39495.25"
+      },
+      {
+        "invoice_number": "217651",
+        "check_number": "1689132",
+        "invoice_date": "2025-12-12",
+        "net_amount": "37601.90"
+      },
+      {
+        "check_number": "1689132",
+        "total_amount": "77097.15",
+        "client_name": "188 - E 48TH HOTEL OPERATOR LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51573269",
+        "check_number": "307930",
+        "invoice_date": "2025-11-21",
+        "net_amount": "1288.00"
+      },
+      {
+        "check_number": "307930",
+        "total_amount": "1288.00",
+        "client_name": "INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS LOCAL UNION NO. 3 GENERAL FUND"
+      },
+
+
+
+
+
+
+
+
+
+
+      // invoice in description pdf page: 82/148
+      {
+        "invoice_number": "50078536",
+        "check_number": "31223",
+        "invoice_date": "2025-12-04",
+        "net_amount": "287.02"
+      },
+      {
+        "check_number": "31223",
+        "total_amount": "287.02",
+        "client_name": "22 Chapel Master Tenant LLC Operating"
+      },
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217822",
+        "check_number": "13822",
+        "invoice_date": "2025-12-19",
+        "net_amount": "19425.84"
+      },
+      {
+        "check_number": "13822",
+        "total_amount": "19425.84",
+        "client_name": "Florham Park LW Hotel Associates, L.P."
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217660",
+        "check_number": "13781",
+        "invoice_date": "2025-12-12",
+        "net_amount": "20046.42"
+      },
+      {
+        "invoice_number": "217526",
+        "check_number": "13781",
+        "invoice_date": "2025-12-05",
+        "net_amount": "17847.65"
+      },
+      {
+        "check_number": "13781",
+        "total_amount": "37894.07",
+        "client_name": "Florham Park LW Hotel Associates, L.P."
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
+      {
+        "invoice_number": "51579678",
+        "check_number": "6761",
+        "invoice_date": "2025-12-21",
+        "net_amount": "1087.50"
+      },
+      {
+        "check_number": "6761",
+        "total_amount": "1087.50",
+        "client_name": "LAW OFFICE OF CLIFFORD A. MEIROWITZ, PLLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51557514",
+        "check_number": "16655",
+        "invoice_date": "2025-08-15",
+        "net_amount": "556.64"
+      },
+      {
+        "check_number": "16655",
+        "total_amount": "556.64",
+        "client_name": "LPF Sagamore, inc."
+      },
+
+
+
+
+
+
+
+
+
+
+      // No Invoice Number in description, pdf page: 111/148
+      // Hand written memo: seems invoice number but no amout with it
+
+      {
+        "check_number": "1891",
+        "total_amount": "1130.88",
+        "client_name": "DOUGLAS SCHNAPP, ATTORNEY AT LAW"
+      },
+
+
+
+
+
+
+
+
+      // 3 Bill with same invoice number, pdf page: 118/148
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1508.22"
+      },
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "369.36"
+      },
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1969.92"
+      },
+      {
+        "check_number": "159",
+        "total_amount": "3847.50",
+        "client_name": "50th & 5th LIC LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51570729",
+        "check_number": "5176",
+        "invoice_date": "2025-11-11",
+        "net_amount": "2262.25"
+      },
+      {
+        "check_number": "5176",
+        "total_amount": "2262.25",
+        "client_name": "REGENCY WHIST CLUB, INC."
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217450",
+        "check_number": "6568411",
+        "invoice_date": "2025-12-30",
+        "net_amount": "27035.57"
+      },
+      {
+        "check_number": "6568411",
+        "total_amount": "27035.57",
+        "client_name": "10 South Street Hotel Operator LLC"
+      },
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217387",
+        "check_number": "300302812",
+        "invoice_date": "2025-11-28",
+        "net_amount": "1572.75"
+      },
+      {
+        "check_number": "300302812",
+        "total_amount": "1572.75",
+        "client_name": "Hilton center of excellence"
+      },
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51573246",
+        "check_number": "2210",
+        "invoice_date": "2025-11-21",
+        "net_amount": "556.64"
+      },
+      {
+        "check_number": "2210",
+        "total_amount": "556.64",
+        "client_name": "GO BROOME LLC"
+      }
+
+
+
+    ]
+  }
+]

@@ -1,0 +1,447 @@
+[
+  {
+    "uploaded_file_name": "Checks 01-05-2026_20260107_batch-1.pdf",
+    "content": [
+      {
+        "invoice_number": "217243",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5979.46"
+      },
+      {
+        "invoice_number": "217244",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "6877.00"
+      },
+      {
+        "invoice_number": "217245",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "1583.40"
+      },
+      {
+        "invoice_number": "217246",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "22066.52"
+      },
+      {
+        "invoice_number": "217247",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "17534.00"
+      },
+      {
+        "invoice_number": "217249",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5336.50"
+      },
+      {
+        "invoice_number": "217250",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "10201.00"
+      },
+      {
+        "invoice_number": "217251",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5587.50"
+      },
+      {
+        "invoice_number": "217252",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "2891.00"
+      },
+      {
+        "invoice_number": "217260",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "4725.50"
+      },
+      {
+        "invoice_number": "217261",
+        "check_number": "2060424",
+        "invoice_date": "2025-11-21",
+        "net_amount": "3945.00"
+      },
+      {
+        "check_number": "2060424",
+        "total_amount": "86726.88",
+        "client_name": "Hackensack Meridian Health, Inc."
+      },
+      {
+        "invoice_number": "51563434",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "662.76"
+      },
+      {
+        "invoice_number": "51563435",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "2702.61"
+      },
+      {
+        "invoice_number": "51563459",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "4370.00"
+      },
+      {
+        "invoice_number": "51563460",
+        "check_number": "112054316",
+        "invoice_date": "2025-12-31",
+        "net_amount": "1508.40"
+      },
+      {
+        "check_number": "112054316",
+        "total_amount": "9301.39",
+        "client_name": "Compass Group"
+      },
+      {
+        "invoice_number": "51563475",
+        "check_number": "112053506",
+        "invoice_date": "2025-12-31",
+        "net_amount": "1571.00"
+      },
+      {
+        "invoice_number": "51565311",
+        "check_number": "112053506",
+        "invoice_date": "2025-12-31",
+        "net_amount": "108800.00"
+      },
+      {
+        "invoice_number": "51565312",
+        "check_number": "112053506",
+        "invoice_date": "2025-12-31",
+        "net_amount": "228750.00"
+      },
+      {
+        "check_number": "112053506",
+        "total_amount": "102851.75",
+        "client_name": "Compass Group"
+      },
+      {
+        "invoice_number": "CRM14",
+        "check_number": "500873",
+        "invoice_date": "2025-10-30",
+        "net_amount": "8773.89"
+      },
+      {
+        "invoice_number": "CRM15",
+        "check_number": "500873",
+        "invoice_date": "2025-11-46",
+        "net_amount": "3357.88"
+      },
+      {
+        "invoice_number": "CRM16",
+        "check_number": "500873",
+        "invoice_date": "2025-11-13",
+        "net_amount": "99.11"
+      },
+      {
+        "invoice_number": "CRM17",
+        "check_number": "500873",
+        "invoice_date": "2025-11-20",
+        "net_amount": "3649.59"
+      },
+      {
+        "check_number": "500873",
+        "total_amount": "15880.47",
+        "client_name": "Noor Staffing Group LLC"
+      },
+      {
+        "invoice_number": "51576203",
+        "check_number": "103649",
+        "invoice_date": "2025-12-05",
+        "net_amount": "497.76"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "103649",
+        "invoice_date": "2025-12-19",
+        "net_amount": "632.40"
+      },
+      {
+        "check_number": "103649",
+        "total_amount": "1130.16",
+        "client_name": "Archives LLC"
+      },
+      {
+        "invoice_number": "51576203",
+        "check_number": "35024",
+        "invoice_date": "2025-12-05",
+        "net_amount": "960.00"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "35024",
+        "invoice_date": "2025-12-19",
+        "net_amount": "1200.00"
+      },
+      {
+        "check_number": "35024",
+        "total_amount": "2160.00",
+        "client_name": "200 Water SPE LLC"
+      },
+      {
+        "invoice_number": "51576203",
+        "check_number": "29858",
+        "invoice_date": "2025-12-05",
+        "net_amount": "155.55"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "29858",
+        "invoice_date": "2025-12-19",
+        "net_amount": "197.63"
+      },
+      {
+        "check_number": "29858",
+        "total_amount": "353.18",
+        "client_name": "110 Horatio H LLC"
+      },
+      {
+        "invoice_number": "51576203",
+        "check_number": "28269",
+        "invoice_date": "2025-12-05",
+        "net_amount": "124.44"
+      },
+      {
+        "invoice_number": "51579343",
+        "check_number": "28269",
+        "invoice_date": "2025-12-19",
+        "net_amount": "158.10"
+      },
+      {
+        "check_number": "28269",
+        "total_amount": "282.54",
+        "client_name": "Jane ST LP"
+      },
+      {
+        "invoice_number": "unknown",
+        "check_number": "3536",
+        "invoice_date": "unknown",
+        "net_amount": "2365.76"
+      },
+      {
+        "check_number": "3536",
+        "total_amount": "2365.76",
+        "client_name": "Diversity Staffing"
+      },
+      {
+        "uploaded_file_name": "Checks 01-05-2026_20260107_batch-1.pdf"
+      }
+    ]
+  },
+  {
+    "uploaded_file_name": "Checks 01-05-2026_20260107_batch-2.pdf",
+    "verified_data": "no",
+    "_id": "695e9d0927d49f85e5d1e55f",
+    "id": "695e9d0927d49f85e5d1e55f",
+    "content": [
+      {
+        "invoice_number": "4803845",
+        "check_number": "7701",
+        "invoice_date": "2025-11-23",
+        "net_amount": "2245.64"
+      },
+      {
+        "invoice_number": "4803894",
+        "check_number": "7701",
+        "invoice_date": "2025-11-30",
+        "net_amount": "1291.91"
+      },
+      {
+        "check_number": "7701",
+        "total_amount": "3537.55",
+        "client_name": "INSECT SHIELD MANUFACTURING, LLC"
+      },
+      {
+        "invoice_number": "217776",
+        "check_number": "1689083",
+        "invoice_date": "2025-12-19",
+        "net_amount": "29467.39"
+      },
+      {
+        "check_number": "1689083",
+        "total_amount": "29467.39",
+        "client_name": "179 - WEST 37TH STREET HOTEL, LLC"
+      },
+      {
+        "invoice_number": "217522",
+        "check_number": "1689132",
+        "invoice_date": "2025-12-05",
+        "net_amount": "39495.25"
+      },
+      {
+        "invoice_number": "217651",
+        "check_number": "1689132",
+        "invoice_date": "2025-12-12",
+        "net_amount": "37601.90"
+      },
+      {
+        "check_number": "1689132",
+        "total_amount": "77097.15",
+        "client_name": "188 - E 48TH HOTEL OPERATOR LLC"
+      },
+      {
+        "invoice_number": "51573269",
+        "check_number": "307930",
+        "invoice_date": "2025-11-21",
+        "net_amount": "1288.00"
+      },
+      {
+        "check_number": "307930",
+        "total_amount": "1288.00",
+        "client_name": "INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS LOCAL UNION NO. 3 GENERAL FUND"
+      },
+      {
+        "invoice_number": "50078536",
+        "check_number": "31223",
+        "invoice_date": "2025-12-04",
+        "net_amount": "287.02"
+      },
+      {
+        "check_number": "31223",
+        "total_amount": "287.02",
+        "client_name": "22 Chapel Master Tenant LLC Operating"
+      },
+      {
+        "invoice_number": "217660",
+        "check_number": "13781",
+        "invoice_date": "2025-12-12",
+        "net_amount": "20046.42"
+      },
+      {
+        "invoice_number": "217526",
+        "check_number": "13781",
+        "invoice_date": "2025-12-05",
+        "net_amount": "17847.65"
+      },
+      {
+        "check_number": "13781",
+        "total_amount": "37894.07",
+        "client_name": "Florham Park LW Hotel Associates, L.P."
+      },
+      {
+        "invoice_number": "50081926",
+        "check_number": "13822",
+        "invoice_date": "2025-12-19",
+        "net_amount": "19425.84"
+      },
+      {
+        "check_number": "13822",
+        "total_amount": "19425.84",
+        "client_name": "Florham Park LW Hotel Associates, L.P."
+      },
+      {
+        "invoice_number": "51579678",
+        "check_number": "6761",
+        "invoice_date": "2025-12-21",
+        "net_amount": "1087.50"
+      },
+      {
+        "check_number": "6761",
+        "total_amount": "1087.50",
+        "client_name": "LAW OFFICE OF CLIFFORD A. MEIROWITZ, PLLC"
+      },
+      {
+        "uploaded_file_name": "Checks 01-05-2026_20260107_batch-2.pdf"
+      }
+    ]
+  },
+  {
+    "uploaded_file_name": "Checks 01-05-2026_20260107_batch-3.pdf",
+    "verified_data": "no",
+    "_id": "695e9d0927d49f85e5d1e560",
+    "id": "695e9d0927d49f85e5d1e560",
+    "content": [
+      {
+        "invoice_number": "1587514",
+        "check_number": "16655",
+        "invoice_date": "2025-08-45",
+        "net_amount": "556.64"
+      },
+      {
+        "check_number": "16655",
+        "total_amount": "556.64",
+        "client_name": "LPF Sagamore, inc."
+      },
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1508.22"
+      },
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "369.36"
+      },
+      {
+        "invoice_number": "50083472",
+        "check_number": "159",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1969.92"
+      },
+      {
+        "check_number": "159",
+        "total_amount": "3847.50",
+        "client_name": "50th & 5th LIC LLC"
+      },
+      {
+        "invoice_number": "51570729",
+        "check_number": "5176",
+        "invoice_date": "2025-11-17",
+        "net_amount": "2262.25"
+      },
+      {
+        "check_number": "5176",
+        "total_amount": "2262.25",
+        "client_name": "REGENCY WHIST CLUB, INC."
+      },
+      {
+        "invoice_number": "217450",
+        "check_number": "6568411",
+        "invoice_date": "2025-12-30",
+        "net_amount": "27035.57"
+      },
+      {
+        "check_number": "6568411",
+        "total_amount": "27035.57",
+        "client_name": "10 South Street Hotel Operator LLC"
+      },
+      {
+        "invoice_number": "217387",
+        "check_number": "300302812",
+        "invoice_date": "2025-11-28",
+        "net_amount": "1572.75"
+      },
+      {
+        "check_number": "300302812",
+        "total_amount": "1572.75",
+        "client_name": "STAR HOSPITALITY GRP"
+      },
+      {
+        "invoice_number": "51573246",
+        "check_number": "2210",
+        "invoice_date": "2025-11-21",
+        "net_amount": "556.64"
+      },
+      {
+        "check_number": "2210",
+        "total_amount": "556.64",
+        "client_name": "GO BROOME LLC"
+      },
+      {
+        "uploaded_file_name": "Checks 01-05-2026_20260107_batch-3.pdf"
+      }
+    ]
+  }
+]
