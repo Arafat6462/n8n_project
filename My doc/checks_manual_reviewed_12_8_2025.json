@@ -1,0 +1,848 @@
+[
+  {
+    "content": [
+      {
+        "invoice_number": "51567639",
+        "check_number": "114054",
+        "invoice_date": "2025-10-24",
+        "net_amount": "2854.25"
+      },
+      {
+        "invoice_number": "51571120",
+        "check_number": "114054",
+        "invoice_date": "2025-11-14",
+        "net_amount": "3013.51"
+      },
+      {
+        "check_number": "114054",
+        "total_amount": "5867.76",
+        "client_name": "LAZ KARP ASSOCIATES"
+      },
+
+
+
+
+
+
+      {
+        "invoice_number": "51570693",
+        "check_number": "8647",
+        "invoice_date": "2025-11-11",
+        "net_amount": "488.88"
+      },
+      {
+        "invoice_number": "51568075",
+        "check_number": "8647",
+        "invoice_date": "2025-11-11",
+        "net_amount": "585.00"
+      },
+      {
+        "check_number": "8647",
+        "total_amount": "1073.88",
+        "client_name": "MARCUS ROSENBERG & DIAMOND LLP"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "216914",
+        "check_number": "10399904",
+        "invoice_date": "2025-12-02",
+        "net_amount": "3413.17"
+      },
+      {
+        "invoice_number": "216915",
+        "check_number": "10399904",
+        "invoice_date": "2025-12-02",
+        "net_amount": "53053.56"
+      },
+      {
+        "invoice_number": "216916",
+        "check_number": "10399904",
+        "invoice_date": "2025-12-02",
+        "net_amount": "4011.39"
+      },
+      {
+        "check_number": "10399904",
+        "total_amount": "60478.12",
+        "client_name": "Virgin Hotels New York"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51570694",
+        "check_number": "16057",
+        "invoice_date": "2025-11-07",
+        "net_amount": "1942.79"
+      },
+      {
+        "check_number": "16057",
+        "total_amount": "1942.79",
+        "client_name": "Marubeni-Itochu Tubulars America, Inc"
+      },
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "217166",
+        "check_number": "20013",
+        "invoice_date": "2025-11-21",
+        "net_amount": "3556.67"
+      },
+      {
+        "check_number": "20013",
+        "total_amount": "3556.67",
+        "client_name": "Chelsea Hotel Operating LLC"
+      },
+
+
+
+
+
+
+      {
+        "invoice_number": "51568092",
+        "check_number": "16088",
+        "invoice_date": "2025-10-31",
+        "net_amount": "1480.00"
+      },
+      {
+        "check_number": "16088",
+        "total_amount": "1480.00",
+        "client_name": "OWENS, KOPILAK, KLEIN, LURIE, LLC"
+      },
+
+
+
+
+
+
+
+      {
+        "invoice_number": "216796",
+        "check_number": "3000299746",
+        "invoice_date": "2025-10-34",
+        "net_amount": "1181.25"
+      },
+      {
+        "check_number": "3000299746",
+        "total_amount": "1181.25",
+        "client_name": "HILTON CENTER OF EXCELLENCE"
+      },
+
+
+
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51571104",
+        "check_number": "7224819681",
+        "invoice_date": "2025-11-14",
+        "net_amount": "1965.64"
+      },
+      {
+        "invoice_number": "51568054",
+        "check_number": "7224819681",
+        "invoice_date": "2025-10-31",
+        "net_amount": "1669.92"
+      },
+      {
+        "invoice_number": "61579250",
+        "check_number": "7224819681",
+        "invoice_date": "2025-11-21",
+        "net_amount": "2870.21"
+      },
+      {
+        "check_number": "7224819681",
+        "total_amount": "6505.77",
+        "client_name": "Greystar Management Services, LP"
+      },
+
+
+
+
+
+
+
+
+
+
+      // missed the invoice in pdf splited point if not all invoices are together 
+      {
+        "invoice_number": "217273",
+        "check_number": "37890",
+        "invoice_date": "2025-11-21",
+        "net_amount": "406.00"
+      },
+            {
+        "invoice_number": "217274",
+        "check_number": "37890",
+        "invoice_date": "2025-11-21",
+        "net_amount": "2573.48"
+      },
+      {
+        "invoice_number": "217275",
+        "check_number": "37890",
+        "invoice_date": "2025-11-21",
+        "net_amount": "5029.02"
+      },
+            {
+        "invoice_number": "217276",
+        "check_number": "37890",
+        "invoice_date": "2025-11-21",
+        "net_amount": "592.00"
+      },
+      {
+        "check_number": "37890",
+        "total_amount": "8600.50",
+        "client_name": "STAR HOSPITALITY INC"
+      },
+
+
+
+
+
+
+
+      // missed the invoice number in page 57/236
+      {
+        "invoice_number": "217163",
+        "check_number": "6340482",
+        "invoice_date": "2025-11-21",
+        "net_amount": "9053.49"
+      },
+      {
+        "check_number": "6340482",
+        "total_amount": "9053.49",
+        "client_name": "10 South Street Club Operator Inc"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "50082172",
+        "check_number": "6668",
+        "invoice_date": "2025-12-03",
+        "net_amount": "2498.08"
+      },
+      {
+        "check_number": "6668",
+        "total_amount": "2498.08",
+        "client_name": "TRIANGLE WEB PRINTING"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "4803855",
+        "check_number": "679112",
+        "invoice_date": "2025-12-05",
+        "net_amount": "38344.67"
+      },
+      {
+        "check_number": "679112",
+        "total_amount": "38344.67",
+        "client_name": "North Coast Seafoods"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "216992",
+        "check_number": "5017",
+        "invoice_date": "2025-11-14",
+        "net_amount": "39843.86"
+      },
+      {
+        "invoice_number": "216293",
+        "check_number": "5017",
+        "invoice_date": "2025-11-14",
+        "net_amount": "980.00"
+      },
+      {
+        "check_number": "5017",
+        "total_amount": "40823.86",
+        "client_name": "AC NYC DOWNTOWN"
+      },
+
+
+
+
+
+      // missed the invoice for invoice Written by hand page: 81/236
+      {
+        "invoice_number": "51573154",
+        "check_number": "6749",
+        "invoice_date": "2025-11-28",
+        "net_amount": "1288.00"
+      },
+      {
+        "check_number": "6749",
+        "total_amount": "1087.50",
+        "client_name": "LAW OFFICE OF CLIFFORD A.MEIROWITZ, PLLC"
+      },
+
+
+
+
+
+
+      {
+        "invoice_number": "51573661",
+        "check_number": "307614",
+        "invoice_date": "2025-11-26",
+        "net_amount": "1288.00"
+      },
+      {
+        "check_number": "307614",
+        "total_amount": "1288.00",
+        "client_name": "INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS"
+      },
+
+
+
+
+
+
+
+
+      {
+        "invoice_number": "51571115",
+        "check_number": "52341",
+        "invoice_date": "2025-11-14",
+        "net_amount": "2810.10"
+      },
+      {
+        "check_number": "52341",
+        "total_amount": "2810.10",
+        "client_name": "INTEGRATED ILLUMINATION SYSTEMS, INC."
+      },
+
+
+
+
+
+
+
+
+      // invoice number mismatch with check no and Duplicate for table formate info page: 101/236
+
+      {
+        "invoice_number": "4803854",
+        "check_number": "679113",
+        "invoice_date": "2025-11-22",
+        "net_amount": "24782.74"
+      },
+      {
+        "check_number": "679113",
+        "total_amount": "24782.74",
+        "client_name": "North Coast Seafoods"
+      },
+
+
+
+
+      // missed invoice number for table formate info page: 107/236
+      {
+        "invoice_number": "4803856",
+        "check_number": "679114",
+        "invoice_date": "2025-12-05",
+        "net_amount": "1702.40"
+      },
+      {
+        "check_number": "679114",
+        "total_amount": "1702.40",
+        "client_name": "North Coast Seafoods"
+      },
+
+
+
+
+
+      {
+        "invoice_number": "51573586",
+        "check_number": "416",
+        "invoice_date": "2025-11-26",
+        "net_amount": "834.96"
+      },
+      {
+        "check_number": "416",
+        "total_amount": "834.96",
+        "client_name": "COMREF RIVER LLC"
+      },
+
+
+
+      // missed invoice number for table formate info (inv in voucher number) page: 119/236
+      {
+        "invoice_number": "217095",
+        "check_number": "103811",
+        "invoice_date": "2025-11-21",
+        "net_amount": "2308.50"
+      },
+      {
+        "check_number": "103811",
+        "total_amount": "2308.50",
+        "client_name": "OLDE MILL INN AT BERNARDS, INC."
+      },
+
+
+
+
+      // missed invoice number for new location table formate info page: 125/236
+      {
+        "invoice_number": "51567749",
+        "check_number": "128856",
+        "invoice_date": "2025-10-27",
+        "net_amount": "10200.00"
+      },
+      {
+        "check_number": "128856",
+        "total_amount": "10200.00",
+        "client_name": "KAUFMAN BORGEEST & RYAN LLP"
+      },
+
+
+
+
+      {
+        "invoice_number": "51573336",
+        "check_number": "9563",
+        "invoice_date": "2025-11-21",
+        "net_amount": "1015.58"
+      },
+      {
+        "check_number": "9563",
+        "total_amount": "1015.58",
+        "client_name": "TF Cornerstone Inc."
+      },
+
+
+
+
+      {
+        "invoice_number": "51571520",
+        "check_number": "3658",
+        "invoice_date": "2025-11-21",
+        "net_amount": "196.65"
+      },
+      {
+        "check_number": "3658",
+        "total_amount": "196.65",
+        "client_name": "RXR 85 Jay Street Owner LLC"
+      },
+
+
+
+
+      {
+        "invoice_number": "217206",
+        "check_number": "3549",
+        "invoice_date": "2025-11-21",
+        "net_amount": "31737.66"
+      },
+      {
+        "invoice_number": "217207",
+        "check_number": "3549",
+        "invoice_date": "2025-11-21",
+        "net_amount": "11948.29"
+      },
+      {
+        "invoice_number": "217330",
+        "check_number": "3549",
+        "invoice_date": "2025-11-28",
+        "net_amount": "2745.74"
+      },
+      {
+        "invoice_number": "217331",
+        "check_number": "3549",
+        "invoice_date": "2025-11-28",
+        "net_amount": "6607.37"
+      },
+      {
+        "invoice_number": "217332",
+        "check_number": "3549",
+        "invoice_date": "2025-11-28",
+        "net_amount": "30346.29"
+      },
+      {
+        "invoice_number": "217333",
+        "check_number": "3549",
+        "invoice_date": "2025-11-28",
+        "net_amount": "12768.57"
+      },
+      {
+        "check_number": "3549",
+        "total_amount": "96153.92",
+        "client_name": "53! Lam Gen 25 LLC"
+      },
+
+
+
+
+
+
+      {
+        "invoice_number": "217165",
+        "check_number": "2380",
+        "invoice_date": "2025-11-21",
+        "net_amount": "14127.69"
+      },
+      {
+        "check_number": "2380",
+        "total_amount": "14127.69",
+        "client_name": "514 NY 29 West, LLC"
+      },
+
+
+
+
+
+      {
+        "invoice_number": "217288",
+        "check_number": "5021",
+        "invoice_date": "2025-11-28",
+        "net_amount": "23648.43"
+      },
+      {
+        "check_number": "5021",
+        "total_amount": "23648.43",
+        "client_name": "540 Seaport Heights LLC"
+      },
+
+
+
+
+      {
+        "invoice_number": "217161",
+        "check_number": "8378",
+        "invoice_date": "2025-11-21",
+        "net_amount": "18613.88"
+      },
+      {
+        "check_number": "8378",
+        "total_amount": "18613.88",
+        "client_name": "539 Ann Street Hotel LLC"
+      },
+
+
+
+
+      {
+        "invoice_number": "217329",
+        "check_number": "3535",
+        "invoice_date": "2025-11-29",
+        "net_amount": "10885.90"
+      },
+      {
+        "check_number": "3535",
+        "total_amount": "10885.90",
+        "client_name": "531 Lam Gen 25 LLC"
+      },
+
+
+
+      
+
+
+
+
+
+      // same invoice number with different amounts and counting first one page: 173/236
+      {
+        "invoice_number": "51565270",
+        "check_number": "8267",
+        "invoice_date": "2025-10-10",
+        "net_amount": "1739.64"
+      },
+      {
+        "invoice_number": "51570825",
+        "check_number": "8267",
+        "invoice_date": "2025-11-07",
+        "net_amount": "1477.92"
+      },
+      {
+        "invoice_number": "51565693",
+        "check_number": "8267",
+        "invoice_date": "2025-10-17",
+        "net_amount": "2463.21"
+      },
+      {
+        "invoice_number": "51565693",
+        "check_number": "8267",
+        "invoice_date": "2025-10-17",
+        "net_amount": "69.29"
+      },
+      {
+        "invoice_number": "51567718",
+        "check_number": "8267",
+        "invoice_date": "2025-10-24",
+        "net_amount": "2001.36"
+      },      
+      {
+        "invoice_number": "51567718",
+        "check_number": "8267",
+        "invoice_date": "2025-10-24",
+        "net_amount": "369.52"
+      },
+      {
+        "check_number": "8267",
+        "total_amount": "8120.94",
+        "client_name": "1133 Manhattan Avenue LLC"
+      },
+
+
+
+
+      // missed specific number of invoice number (0 read as 6) page: 179/236
+      {
+        "invoice_number": "51567980",
+        "check_number": "200",
+        "invoice_date": "2025-10-31",
+        "net_amount": "738.72"
+      },
+      {
+        "check_number": "200",
+        "total_amount": "738.72",
+        "client_name": "420 CARROLL LLC"
+      },
+
+
+
+
+      // completly miss this check page: 185/236
+      {
+        "invoice_number": "51570673",
+        "check_number": "224",
+        "invoice_date": "2025-07-11",
+        "net_amount": "3444.26"
+      },
+      {
+        "check_number": "224",
+        "total_amount": "3444.26",
+        "client_name": "CP VII 78th STREET REIT LLC"
+      },
+
+
+
+
+
+
+      {
+        "invoice_number": "4803720",
+        "check_number": "124780",
+        "invoice_date": "2025-11-14",
+        "net_amount": "3776.27"
+      },
+      {
+        "check_number": "124780",
+        "total_amount": "3776.27",
+        "client_name": "BIONOSTICS, INC."
+      },
+
+
+
+
+      // missread invoice amount (8 as 6) page: 197/236
+      {
+        "invoice_number": "217227",
+        "check_number": "45703843",
+        "invoice_date": "2025-12-03",
+        "net_amount": "53053.17"
+      },
+      {
+        "invoice_number": "217228",
+        "check_number": "45703843",
+        "invoice_date": "2025-12-03",
+        "net_amount": "4283.08"
+      },
+      {
+        "invoice_number": "217226",
+        "check_number": "45703843",
+        "invoice_date": "2025-12-03",
+        "net_amount": "2787.93"
+      },
+      {
+        "check_number": "45703843",
+        "total_amount": "60124.18",
+        "client_name": "Virgin Hotels: New York"
+      },
+
+
+
+
+      // missed invoices number and missread the amount, confused with discount page: 203/236
+      {
+        "invoice_number": "51559596",
+        "check_number": "112016870",
+        "invoice_date": "2025-12-04",
+        "net_amount": "12968.96"
+      },
+      {
+        "invoice_number": "51559623",
+        "check_number": "112016870",
+        "invoice_date": "2025-12-04",
+        "net_amount": "1096.00"
+      },
+      {
+        "invoice_number": "51559624",
+        "check_number": "112016870",
+        "invoice_date": "2025-12-04",
+        "net_amount": "1466.50"
+      },
+      {
+        "check_number": "112016870",
+        "total_amount": "13667.68",
+        "client_name": "Compass Group USA Division"
+      },
+
+
+
+
+
+      {
+        "invoice_number": "11-742",
+        "check_number": "41766",
+        "invoice_date": "2025-11-30",
+        "net_amount": "2180.37"
+      },
+      {
+        "check_number": "41766",
+        "total_amount": "2180.37",
+        "client_name": "The Union League Club"
+      },
+
+
+
+
+
+      {
+        "invoice_number": "4803749",
+        "check_number": "764188",
+        "invoice_date": "2025-11-04",
+        "net_amount": "3074.56"
+      },
+      {
+        "check_number": "764188",
+        "total_amount": "3074.56",
+        "client_name": "P.C. RICHARD & SON Lt. CORP."
+      },
+
+
+
+
+      {
+        "invoice_number": "214875-R1",
+        "check_number": "1650860",
+        "invoice_date": "2025-08-22",
+        "net_amount": "215.31"
+      },
+      {
+        "invoice_number": "217170",
+        "check_number": "1650860",
+        "invoice_date": "2025-11-21",
+        "net_amount": "30788.87"
+      },
+      {
+        "invoice_number": "217351",
+        "check_number": "1650860",
+        "invoice_date": "2025-11-28",
+        "net_amount": "28854.43"
+      },
+      {
+        "check_number": "1650860",
+        "total_amount": "59858.61",
+        "client_name": "179 - WEST 37TH STREET HOTEL, LLC"
+      },
+
+
+
+
+      {
+        "invoice_number": "51571254",
+        "check_number": "28705",
+        "invoice_date": "2025-11-14",
+        "net_amount": "986.00"
+      },
+      {
+        "invoice_number": "51571254",
+        "check_number": "28705",
+        "invoice_date": "2025-11-14",
+        "net_amount": "986.00"
+      },
+      {
+        "check_number": "28705",
+        "total_amount": "1972.00",
+        "client_name": "06 West 57 LLC"
+      },
+
+
+
+
+
+      {
+        "invoice_number": "51571256",
+        "check_number": "123184",
+        "invoice_date": "2025-11-14",
+        "net_amount": "986.00"
+      },
+      {
+        "invoice_number": "51571256",
+        "check_number": "123184",
+        "invoice_date": "2025-11-14",
+        "net_amount": "16.64"
+      },
+      {
+        "invoice_number": "51571256",
+        "check_number": "123184",
+        "invoice_date": "2025-11-14",
+        "net_amount": "986.00"
+      },
+      {
+        "check_number": "123184",
+        "total_amount": "1988.64",
+        "client_name": "TF Cornerstone, Inc."
+      }
+
+    ]
+  }
+]
